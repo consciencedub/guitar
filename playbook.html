@@ -163,4 +163,996 @@
 
     .module-item.active {
       border-color: var(--accent-pink);
-      background:
+      background: rgba(236, 72, 153, 0.12);
+    }
+
+    .mod-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .mod-title {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .mod-subtitle {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .chk-indicator {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 2px solid #475569;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: white;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .module-item.completed .chk-indicator {
+      background: var(--accent-green);
+      border-color: var(--accent-green);
+    }
+    .module-item.completed .chk-indicator::after {
+      content: "✓";
+    }
+
+    /* Main Workspace */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Guide & Module Header Card */
+    .module-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .module-banner h3 {
+      font-size: 1.4rem;
+      color: var(--accent-cyan);
+      margin-bottom: 4px;
+    }
+    .module-guide-text {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      line-height: 1.45;
+      max-width: 650px;
+    }
+
+    .mark-complete-btn {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e2238;
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+    .mark-complete-btn.is-complete {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: var(--accent-green);
+      color: var(--accent-green);
+    }
+
+    /* Mastery Checklist Box */
+    .criteria-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #0f121e;
+      border-left: 3px solid var(--accent);
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Controls Bar */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    input[type="range"], button {
+      background: #1e2238;
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+    button.primary {
+      background: var(--accent);
+      border: none;
+      font-weight: 600;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+    button.primary:hover { background: #7c3aed; }
+    button.active {
+      background: #059669;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.5);
+    }
+
+    /* Fretboard View */
+    .fretboard-wrap {
+      overflow-x: auto;
+      padding: 12px 0;
+    }
+    .fretboard {
+      position: relative;
+      width: 880px;
+      height: 180px;
+      background: var(--fretboard-wood);
+      border-radius: 6px;
+      border-top: 3px solid #332d27;
+      border-bottom: 3px solid #332d27;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+      user-select: none;
+      margin: 0 auto;
+    }
+
+    .nut {
+      position: absolute;
+      left: 48px;
+      top: 0;
+      bottom: 0;
+      width: 10px;
+      background: #e2e8f0;
+      box-shadow: 2px 0 6px rgba(0,0,0,0.6);
+      z-index: 3;
+    }
+    .fret-wire {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: linear-gradient(90deg, #94a3b8, #475569);
+      z-index: 2;
+    }
+    .fret-num {
+      position: absolute;
+      bottom: -22px;
+      transform: translateX(-50%);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .fret-marker {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .string-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      background: linear-gradient(180deg, #cbd5e1, #64748b);
+      z-index: 4;
+      pointer-events: none;
+    }
+    .string-label {
+      position: absolute;
+      left: 4px;
+      transform: translateY(-50%);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      z-index: 5;
+      pointer-events: none;
+    }
+    .string-status {
+      position: absolute;
+      left: 22px;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      font-size: 0.8rem;
+      font-weight: 700;
+      transform: translateY(-50%);
+      z-index: 5;
+    }
+    .string-status.open { color: var(--open-string); }
+    .string-status.mute { color: var(--muted-string); }
+
+    .fret-note {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      background: var(--marker-dot);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: white;
+      z-index: 6;
+      box-shadow: 0 0 10px rgba(236, 72, 153, 0.8);
+      transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .fret-note.ringing {
+      transform: translate(-50%, -50%) scale(1.3);
+      background: #38bdf8;
+      box-shadow: 0 0 16px #38bdf8;
+    }
+
+    .chord-info {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+    }
+    .chord-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+    .chord-tab {
+      font-family: monospace;
+      letter-spacing: 2px;
+      background: #0f121e;
+      padding: 5px 10px;
+      border-radius: 4px;
+      border: 1px solid var(--card-border);
+    }
+
+    .chord-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .chord-btn {
+      padding: 9px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .chord-btn.active {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+    }
+
+    .progression-steps {
+      display: flex;
+      gap: 10px;
+      margin: 14px 0;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+    .prog-step {
+      flex: 1;
+      min-width: 105px;
+      padding: 10px;
+      border-radius: 8px;
+      background: #111424;
+      border: 1px solid var(--card-border);
+      text-align: center;
+      font-size: 0.85rem;
+      user-select: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .prog-step:hover { border-color: var(--accent); }
+    .prog-step.active {
+      border-color: #ec4899;
+      background: rgba(236, 72, 153, 0.15);
+      box-shadow: 0 0 10px rgba(236, 72, 153, 0.3);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>Shoegaze Guitar Academy</h1>
+      <p>Interactive curriculum, fretboard explorer, and progress tracker</p>
+    </div>
+    <div class="progress-card">
+      <div class="progress-bar-wrap">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <div class="progress-text" id="progress-text">0% Done</div>
+    </div>
+  </header>
+
+  <div class="app-layout">
+    <!-- Sidebar Curriculum -->
+    <aside class="sidebar">
+      <h2>Modules & Phases</h2>
+      <div id="curriculum-list"></div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Active Module Guide Card -->
+      <div class="card">
+        <div class="module-banner">
+          <div>
+            <h3 id="mod-display-title">Phase I: Moveable C-Shape</h3>
+            <p class="module-guide-text" id="mod-display-guide">
+              Slide fundamental open shapes up the fretboard while keeping open strings droning.
+            </p>
+          </div>
+          <button class="mark-complete-btn" id="mark-complete-btn">
+            <span id="chk-btn-icon">○</span> <span id="chk-btn-label">Mark Complete</span>
+          </button>
+        </div>
+
+        <div class="criteria-box" id="mod-criteria">
+          <strong>Mastery Checklist:</strong>
+          <span id="mod-criteria-text">Transition without stopping; keep open G ringing cleanly.</span>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="card controls">
+        <div class="control-group">
+          <label for="tempo-range">Tempo: <span id="bpm-val">100</span> BPM</label>
+          <input type="range" id="tempo-range" min="60" max="150" value="100" />
+        </div>
+
+        <div class="control-group">
+          <button id="strum-btn" class="primary">Strum Chord (Space)</button>
+          <button id="play-prog-btn">Play Progression</button>
+          <button id="next-mod-btn">Next Module →</button>
+        </div>
+      </div>
+
+      <!-- Active Chord & Fretboard Visualizer -->
+      <div class="card">
+        <div class="chord-info">
+          <div>
+            <div class="chord-title" id="display-name">C Major</div>
+            <div style="font-size: 0.88rem; color: var(--text-muted);" id="display-desc">Standard open shape.</div>
+          </div>
+          <div class="chord-tab" id="display-tab">0 1 0 2 3 X</div>
+        </div>
+
+        <div class="fretboard-wrap">
+          <div class="fretboard" id="fretboard">
+            <div class="nut"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chord Voicings & Progression Steps -->
+      <div class="card">
+        <label>Voicings in this Module</label>
+        <div class="chord-grid" id="chord-buttons"></div>
+
+        <div style="margin-top: 18px;">
+          <label>Rhythm & Progression Tracker (Click Step to Play)</label>
+          <div class="progression-steps" id="prog-steps"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    class ShoegazeAudio {
+      constructor() {
+        this.ctx = null;
+        this.master = null;
+        this.reverb = null;
+      }
+
+      init() {
+        if (this.ctx) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AudioCtx();
+
+        this.master = this.ctx.createGain();
+        this.master.gain.setValueAtTime(0.6, this.ctx.currentTime);
+
+        const length = this.ctx.sampleRate * 2.2;
+        const impulse = this.ctx.createBuffer(2, length, this.ctx.sampleRate);
+        for (let i = 0; i < 2; i++) {
+          const ch = impulse.getChannelData(i);
+          for (let j = 0; j < length; j++) {
+            ch[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / length, 2.5);
+          }
+        }
+        this.reverb = this.ctx.createConvolver();
+        this.reverb.buffer = impulse;
+
+        const revGain = this.ctx.createGain();
+        revGain.gain.setValueAtTime(0.4, this.ctx.currentTime);
+
+        this.master.connect(this.ctx.destination);
+        this.master.connect(this.reverb);
+        this.reverb.connect(revGain);
+        revGain.connect(this.ctx.destination);
+      }
+
+      playNote(freq, delay = 0) {
+        if (!this.ctx) this.init();
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+
+        const time = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, time);
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(2200, time);
+
+        gain.gain.setValueAtTime(0.001, time);
+        gain.gain.exponentialRampToValueAtTime(0.18, time + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, time + 2.2);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.master);
+
+        osc.start(time);
+        osc.stop(time + 2.3);
+      }
+
+      strumChord(frets, direction = 'down') {
+        const standardTunings = [82.41, 110.0, 146.83, 196.0, 246.94, 329.63];
+        const notesToPlay = [];
+
+        frets.forEach((fret, stringIdx) => {
+          if (fret !== -1) {
+            const freq = standardTunings[stringIdx] * Math.pow(2, fret / 12);
+            notesToPlay.push({ string: stringIdx, fret, freq });
+          }
+        });
+
+        if (direction === 'up') notesToPlay.reverse();
+
+        notesToPlay.forEach((note, i) => {
+          const delay = i * 0.038;
+          this.playNote(note.freq, delay);
+          setTimeout(() => highlightString(note.string), delay * 1000);
+        });
+      }
+    }
+
+    const CURRICULUM = [
+      {
+        id: "phase1_slide",
+        phase: "Phase I: Transforming the Basics",
+        step: "Step 1-2",
+        title: "Moveable C-Shape",
+        guide: "Keep your standard open C shape locked in your fingers while sliding up the neck. The open G string remains ringing throughout.",
+        criteria: "Play smoothly along with the 8th-note strum guide with zero gap between chord shifts.",
+        progression: ["C", "Dadd11", "G(no5)", "Dadd11", "C"],
+        chords: [
+          { name: "C", frets: [-1, 3, 2, 0, 1, 0], desc: "Standard open C position. Keep open G ringing." },
+          { name: "Dadd11", frets: [-1, 5, 4, 0, 3, 0], desc: "Slide open C up 2 frets. Adds signature shoegaze edge." },
+          { name: "G(no5)", frets: [-1, 10, 9, 0, 8, 0], desc: "Slide C-shape up to 10th fret. High harmonic resonance." },
+          { name: "C/G", frets: [3, 3, 2, 0, 1, 0], desc: "Thick variation: ring finger on low E (3rd fret)." },
+          { name: "Dadd11/A", frets: [5, 5, 4, 0, 3, 0], desc: "Beefier Dadd11 with bass note fretted on low E." }
+        ]
+      },
+      {
+        id: "phase1_sus2_subs",
+        phase: "Phase I: Transforming the Basics",
+        step: "Step 2",
+        title: "Gsus2 & Minor Substitutions",
+        guide: "Using Gsus2 to replace standard open G, then moving the identical shape up for minor key companion chords.",
+        criteria: "Mute the 5th and 1st strings cleanly while keeping the 3rd string open.",
+        progression: ["Gsus2", "Bbadd9", "Csus2", "Ebmaj7sus2"],
+        chords: [
+          { name: "Gsus2", frets: [3, -1, 0, 2, 3, -1], desc: "Open position Gsus2 substituting for standard open G. Mute A & high E." },
+          { name: "Bbadd9", frets: [6, -1, 0, 5, 6, -1], desc: "Slide up 3 frets to the minor companion: Bb." },
+          { name: "Csus2", frets: [8, -1, 0, 7, 8, -1], desc: "Slide shape up to C root on the 8th fret." },
+          { name: "Ebmaj7sus2", frets: [11, -1, 0, 10, 11, -1], desc: "Slide shape up to 11th fret for ethereal minor key release." }
+        ]
+      },
+      {
+        id: "phase1_twofinger_mbv",
+        phase: "Phase I: Transforming the Basics",
+        step: "Step 5",
+        title: "2-Finger MBV Dyads",
+        guide: "My Bloody Valentine-style two-finger shapes. Let the index finger lightly brush against adjacent strings to isolate only the target voices.",
+        criteria: "Maintain steady down-up strumming while transitioning cleanly across the entire neck.",
+        progression: ["D/F#", "G", "Amadd11", "Bm", "D", "Em7"],
+        chords: [
+          { name: "D/F#", frets: [2, -1, 0, 2, -1, -1], desc: "2 fingers only. Rub index over A string to cancel it." },
+          { name: "G", frets: [3, -1, 0, 4, -1, -1], desc: "Slide shape up 1 fret. Ringing open D string." },
+          { name: "Amadd11", frets: [5, -1, 0, 5, -1, -1], desc: "5th fret indie voicing with open D drone." },
+          { name: "Bm", frets: [7, -1, 0, 7, -1, -1], desc: "7th fret minor anchor for darker moods." },
+          { name: "D", frets: [10, -1, 0, 11, -1, -1], desc: "10th fret D dyad resolution." },
+          { name: "Em7", frets: [12, -1, 0, 12, -1, -1], desc: "12th fret octave dyad." }
+        ]
+      },
+      {
+        id: "phase1_twofinger_triads",
+        phase: "Phase I: Transforming the Basics",
+        step: "Step 6",
+        title: "2-Finger Triads & Shapes",
+        guide: "Combining minimal fingerings with open G and B strings to create rich, expanded triads.",
+        criteria: "Practice in sets of 3 shapes per day to build muscle memory.",
+        progression: ["Em/G", "Bm/A", "G/D", "Bm/D", "Am9/C", "Cmaj7", "D6"],
+        chords: [
+          { name: "Em/G", frets: [3, 2, 2, 0, 0, -1], desc: "Deep Em with bass note on 6th string." },
+          { name: "Bm/A", frets: [-1, 0, 4, 4, 3, -1], desc: "Open A bass with ringing open strings." },
+          { name: "G/D", frets: [-1, -1, 0, 9, 8, -1], desc: "Higher register dyad over open D." },
+          { name: "Bm/D", frets: [-1, -1, 0, 9, 7, -1], desc: "Minor variation on D-string anchor." },
+          { name: "Am9/C", frets: [-1, 3, 5, 5, 0, 0], desc: "Lush minor 9th with ringing top drones." },
+          { name: "Cmaj7", frets: [-1, 3, 2, 0, 0, 0], desc: "Classic open Cmaj7 drone shape." },
+          { name: "D6", frets: [-1, 5, 4, 0, 0, 0], desc: "Move Cmaj7 up 2 frets for floating D6 sound." }
+        ]
+      },
+      {
+        id: "phase2_ambient_lush",
+        phase: "Phase II: Expanding Harmonies",
+        step: "Step 1",
+        title: "Descending Lush / Slowdive Movement",
+        guide: "Atmospheric chord movement inspired by Lush and Slowdive using descending basslines against sustained drone notes.",
+        criteria: "Let chords ring into each other naturally when played with distortion or heavy reverb.",
+        progression: ["Asus4", "A7sus4", "Dm/A", "Asus4", "D5/A"],
+        chords: [
+          { name: "Asus4", frets: [-1, 0, 2, 2, 3, 0], desc: "Driving 90s shoegaze rhythm anchor." },
+          { name: "A7sus4", frets: [-1, 0, 2, 0, 3, 3], desc: "Shift one note along the string for instant color." },
+          { name: "Dm/A", frets: [-1, 0, 3, 2, 3, 1], desc: "Dark descending post-rock bass movement." },
+          { name: "D5/A", frets: [-1, 0, 0, 2, 3, -1], desc: "Clear drone release." }
+        ]
+      },
+      {
+        id: "phase2_chordscale_drones",
+        phase: "Phase II: Expanding Harmonies",
+        step: "Step 3A",
+        title: "Key of E Chord-Scale Drones",
+        guide: "A chord-scale going up the neck in E Major. The open B and high E strings ring continuously across every shape.",
+        criteria: "Keep high strings ringing cleanly without accidental palm or finger muting.",
+        progression: ["Eadd9", "F#m11", "Eadd9/G#", "Amaj9", "B7add11", "C#m7", "C#m11/D#", "Eadd9"],
+        chords: [
+          { name: "Eadd9", frets: [0, 2, 4, 1, 0, 0], desc: "Open B & High E ring continuously as drones." },
+          { name: "F#m11", frets: [2, -1, 2, 2, 0, 0], desc: "Minor 11th step up the scale." },
+          { name: "Eadd9/G#", frets: [4, -1, 4, 4, 0, 0], desc: "Slash bass inversion traveling upward." },
+          { name: "Amaj9", frets: [5, -1, 6, 6, 0, 0], desc: "Lush IV-chord major 9th." },
+          { name: "B7add11", frets: [7, -1, 7, 8, 0, 0], desc: "Dominant drone chord." },
+          { name: "C#m7", frets: [9, -1, 9, 9, 0, 0], desc: "9th fret minor color." },
+          { name: "C#m11/D#", frets: [11, -1, 11, 11, 0, 0], desc: "11th fret chromatic approach." },
+          { name: "Eadd9(oct)", frets: [12, -1, 14, 13, 0, 0], desc: "12th fret octave peak." }
+        ]
+      },
+      {
+        id: "phase3_emaj7_center",
+        phase: "Phase III: Sonic Soundscapes",
+        step: "Step 1",
+        title: "Emaj7 Planetary Progression",
+        guide: "The central core of Phase III. All chord movements orbit around the high-register Emaj7 as their gravitational sun.",
+        criteria: "Arpeggiate individual strings to ensure every voice sustains.",
+        progression: ["Emaj7", "Aadd9", "Emaj7", "Aadd9", "Badd11", "E6add9/G#", "F#7sus4", "Emaj7"],
+        chords: [
+          { name: "Emaj7", frets: [0, 7, 9, 8, 9, 0], desc: "The Sun chord: all chords revolve around this." },
+          { name: "Aadd9", frets: [5, -1, 7, 6, 0, 0], desc: "5th fret lush IV chord." },
+          { name: "Badd11", frets: [7, -1, 9, 8, 0, 0], desc: "7th fret dominant step." },
+          { name: "E6add9/G#", frets: [4, -1, 4, 6, 0, 0], desc: "Descending root movement." },
+          { name: "F#7sus4", frets: [2, -1, 2, 4, 0, 0], desc: "Dark 2nd fret tension." },
+          { name: "E", frets: [0, 2, 2, 1, 0, 0], desc: "Open E grounding." }
+        ]
+      },
+      {
+        id: "phase3_modal",
+        phase: "Phase III: Sonic Soundscapes",
+        step: "Step 6",
+        title: "Borrowed Modal Modulation",
+        guide: "Shifting between parallel major and minor keys (Major to Minor) creates iconic, bittersweet harmonic emotional shifts.",
+        criteria: "Notice the immediate mood change when shifting from C to Cm and F to Fm.",
+        progression: ["C", "Cm", "G", "Gm", "F", "Fm", "Ab", "Eb", "Bb", "C"],
+        chords: [
+          { name: "C", frets: [-1, 3, 5, 5, 5, 3], desc: "Standard Major barre chord." },
+          { name: "Cm", frets: [-1, 3, 5, 5, 4, 3], desc: "Parallel minor borrowed from C minor." },
+          { name: "G", frets: [3, 5, 5, 4, 3, 3], desc: "Major V chord." },
+          { name: "Gm", frets: [3, 5, 5, 3, 3, 3], desc: "Parallel minor Gm for sudden melancholic shift." },
+          { name: "F", frets: [1, 3, 3, 2, 1, 1], desc: "Major IV chord." },
+          { name: "Fm", frets: [1, 3, 3, 1, 1, 1], desc: "Minor iv chord for signature shoegaze sadness." },
+          { name: "Ab", frets: [4, 6, 6, 5, 4, 4], desc: "Borrowed bVI chord." },
+          { name: "Eb", frets: [-1, 6, 8, 8, 8, 6], desc: "Borrowed bIII major release." },
+          { name: "Bb", frets: [6, 8, 8, 7, 6, 6], desc: "Borrowed bVII dominant pull driving home to C." }
+        ]
+      }
+    ];
+
+    let audio;
+    let activeModIndex = 0;
+    let currentChord;
+    let isPlaying = false;
+    let playInterval = null;
+    let currentStepIdx = 0;
+    const TOTAL_FRETS = 15;
+    const STRING_NAMES = ['E', 'B', 'G', 'D', 'A', 'E']; // top to bottom: high E to low E
+
+    // Load completed modules from LocalStorage
+    let completedModules = JSON.parse(localStorage.getItem('sg_completed_modules') || '{}');
+
+    function saveProgress() {
+      localStorage.setItem('sg_completed_modules', JSON.stringify(completedModules));
+      updateProgressBar();
+    }
+
+    function updateProgressBar() {
+      const total = CURRICULUM.length;
+      const completedCount = Object.values(completedModules).filter(Boolean).length;
+      const pct = Math.round((completedCount / total) * 100);
+      document.getElementById('progress-fill').style.width = `${pct}%`;
+      document.getElementById('progress-text').innerText = `${pct}% Done`;
+    }
+
+    function highlightString(sIdx) {
+      const note = document.getElementById(`note-${sIdx}`);
+      if (note) {
+        note.classList.add('ringing');
+        setTimeout(() => note.classList.remove('ringing'), 400);
+      }
+    }
+
+    function buildFretboard() {
+      const fretboardEl = document.getElementById('fretboard');
+      if (!fretboardEl) return;
+      fretboardEl.innerHTML = '<div class="nut"></div>';
+
+      const singleDots = [3, 5, 7, 9, 15];
+      const fretStep = (880 - 48) / TOTAL_FRETS;
+
+      for (let i = 1; i <= TOTAL_FRETS; i++) {
+        const xPos = 48 + i * fretStep;
+
+        const wire = document.createElement('div');
+        wire.className = 'fret-wire';
+        wire.style.left = `${xPos}px`;
+        fretboardEl.appendChild(wire);
+
+        const num = document.createElement('div');
+        num.className = 'fret-num';
+        num.style.left = `${xPos - fretStep / 2}px`;
+        num.innerText = i;
+        fretboardEl.appendChild(num);
+
+        if (singleDots.includes(i)) {
+          const marker = document.createElement('div');
+          marker.className = 'fret-marker';
+          marker.style.left = `${xPos - fretStep / 2}px`;
+          fretboardEl.appendChild(marker);
+        } else if (i === 12) {
+          const m1 = document.createElement('div');
+          m1.className = 'fret-marker';
+          m1.style.top = '28%';
+          m1.style.left = `${xPos - fretStep / 2}px`;
+          const m2 = document.createElement('div');
+          m2.className = 'fret-marker';
+          m2.style.top = '72%';
+          m2.style.left = `${xPos - fretStep / 2}px`;
+          fretboardEl.appendChild(m1);
+          fretboardEl.appendChild(m2);
+        }
+      }
+
+      const stringSpacing = 180 / 7;
+      for (let s = 0; s < 6; s++) {
+        const row = 5 - s; // row 0 is the top string (high E)
+        const yPos = (row + 1) * stringSpacing;
+
+        const strLine = document.createElement('div');
+        strLine.className = 'string-line';
+        strLine.style.top = `${yPos}px`;
+        strLine.style.height = `${1 + (5 - s) * 0.5}px`;
+        fretboardEl.appendChild(strLine);
+
+        const label = document.createElement('div');
+        label.className = 'string-label';
+        label.style.top = `${yPos}px`;
+        label.innerText = STRING_NAMES[row];
+        fretboardEl.appendChild(label);
+
+        const status = document.createElement('div');
+        status.className = 'string-status';
+        status.id = `str-status-${s}`;
+        status.style.top = `${yPos}px`;
+        fretboardEl.appendChild(status);
+      }
+    }
+
+    function renderChord(chord) {
+      currentChord = chord;
+      document.getElementById('display-name').innerText = chord.name;
+      document.getElementById('display-desc').innerText = chord.desc;
+
+      const tabStr = [...chord.frets].reverse().map(f => f === -1 ? 'X' : f).join(' ');
+      document.getElementById('display-tab').innerText = tabStr;
+
+      document.querySelectorAll('.fret-note').forEach(el => el.remove());
+
+      const fretboardEl = document.getElementById('fretboard');
+      const fretStep = (880 - 48) / TOTAL_FRETS;
+      const stringSpacing = 180 / 7;
+
+      chord.frets.forEach((fret, sIdx) => {
+        const statusEl = document.getElementById(`str-status-${sIdx}`);
+        const yPos = (5 - sIdx + 1) * stringSpacing; // low E (sIdx 0) sits at the bottom
+
+        if (fret === -1) {
+          if (statusEl) {
+            statusEl.innerText = '✕';
+            statusEl.className = 'string-status mute';
+          }
+        } else if (fret === 0) {
+          if (statusEl) {
+            statusEl.innerText = '○';
+            statusEl.className = 'string-status open';
+          }
+        } else {
+          if (statusEl) {
+            statusEl.innerText = '';
+            statusEl.className = 'string-status';
+          }
+          const note = document.createElement('div');
+          note.className = 'fret-note';
+          note.id = `note-${sIdx}`;
+          const xPos = 48 + fret * fretStep - fretStep / 2;
+          note.style.left = `${xPos}px`;
+          note.style.top = `${yPos}px`;
+          note.innerText = fret;
+          fretboardEl.appendChild(note);
+        }
+      });
+
+      document.querySelectorAll('.chord-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.name === chord.name);
+      });
+    }
+
+    function triggerProgStep(idx) {
+      currentStepIdx = idx;
+      const mod = CURRICULUM[activeModIndex];
+      document.querySelectorAll('.prog-step').forEach(s => s.classList.remove('active'));
+
+      const stepEl = document.getElementById(`step-${idx}`);
+      if (stepEl) stepEl.classList.add('active');
+
+      const chordName = mod.progression[idx];
+      const found = mod.chords.find(c => c.name === chordName);
+      if (found) {
+        renderChord(found);
+        audio.strumChord(found.frets);
+      }
+    }
+
+    function selectModule(index) {
+      activeModIndex = index;
+      const mod = CURRICULUM[index];
+
+      // Update UI texts
+      document.getElementById('mod-display-title').innerText = `${mod.step}: ${mod.title}`;
+      document.getElementById('mod-display-guide').innerText = mod.guide;
+      document.getElementById('mod-criteria-text').innerText = mod.criteria;
+
+      // Update Completion Button Status
+      const isDone = !!completedModules[mod.id];
+      const chkBtn = document.getElementById('mark-complete-btn');
+      chkBtn.classList.toggle('is-complete', isDone);
+      document.getElementById('chk-btn-icon').innerText = isDone ? '✓' : '○';
+      document.getElementById('chk-btn-label').innerText = isDone ? 'Completed' : 'Mark Complete';
+
+      // Build Chord Grid
+      const grid = document.getElementById('chord-buttons');
+      grid.innerHTML = '';
+      mod.chords.forEach(c => {
+        const btn = document.createElement('button');
+        btn.className = 'chord-btn';
+        btn.dataset.name = c.name;
+        btn.innerText = c.name;
+        btn.onclick = () => {
+          renderChord(c);
+          audio.strumChord(c.frets);
+        };
+        grid.appendChild(btn);
+      });
+
+      // Build Progression Steps
+      const progSteps = document.getElementById('prog-steps');
+      progSteps.innerHTML = '';
+      mod.progression.forEach((cName, idx) => {
+        const step = document.createElement('div');
+        step.className = 'prog-step';
+        step.id = `step-${idx}`;
+        step.innerHTML = `<strong>${idx + 1}. ${cName}</strong><div style="font-size:0.75rem; color:#94a3b8; margin-top:4px;">↓ ↑ ↓ ↑</div>`;
+        step.onclick = () => {
+          const playProgBtn = document.getElementById('play-prog-btn');
+          if (isPlaying) playProgBtn.click();
+          triggerProgStep(idx);
+        };
+        progSteps.appendChild(step);
+      });
+
+      // Highlight active sidebar item
+      document.querySelectorAll('.module-item').forEach((item, i) => {
+        item.classList.toggle('active', i === index);
+      });
+
+      renderChord(mod.chords[0]);
+    }
+
+    function buildCurriculumSidebar() {
+      const container = document.getElementById('curriculum-list');
+      container.innerHTML = '';
+
+      let currentPhase = "";
+      let groupEl = null;
+
+      CURRICULUM.forEach((mod, idx) => {
+        if (mod.phase !== currentPhase) {
+          currentPhase = mod.phase;
+          groupEl = document.createElement('div');
+          groupEl.className = 'phase-group';
+
+          const title = document.createElement('span');
+          title.className = 'phase-title';
+          title.innerText = currentPhase;
+          groupEl.appendChild(title);
+          container.appendChild(groupEl);
+        }
+
+        const item = document.createElement('div');
+        item.className = 'module-item';
+        item.id = `mod-item-${mod.id}`;
+        if (completedModules[mod.id]) item.classList.add('completed');
+
+        item.innerHTML = `
+          <div class="mod-info">
+            <span class="mod-title">${mod.step}: ${mod.title}</span>
+            <span class="mod-subtitle">${mod.chords.length} voicings</span>
+          </div>
+          <div class="chk-indicator"></div>
+        `;
+
+        item.onclick = () => {
+          if (isPlaying) document.getElementById('play-prog-btn').click();
+          selectModule(idx);
+        };
+
+        groupEl.appendChild(item);
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      audio = new ShoegazeAudio();
+
+      buildFretboard();
+      buildCurriculumSidebar();
+      selectModule(0);
+      updateProgressBar();
+
+      // Mark Complete Toggle
+      document.getElementById('mark-complete-btn').onclick = () => {
+        const mod = CURRICULUM[activeModIndex];
+        const newState = !completedModules[mod.id];
+        completedModules[mod.id] = newState;
+
+        const sidebarItem = document.getElementById(`mod-item-${mod.id}`);
+        if (sidebarItem) sidebarItem.classList.toggle('completed', newState);
+
+        const chkBtn = document.getElementById('mark-complete-btn');
+        chkBtn.classList.toggle('is-complete', newState);
+        document.getElementById('chk-btn-icon').innerText = newState ? '✓' : '○';
+        document.getElementById('chk-btn-label').innerText = newState ? 'Completed' : 'Mark Complete';
+
+        saveProgress();
+      };
+
+      // Strum Button & Space Bar
+      document.getElementById('strum-btn').onclick = () => {
+        audio.strumChord(currentChord.frets);
+      };
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'SELECT') {
+          e.preventDefault();
+          audio.strumChord(currentChord.frets);
+        }
+      });
+
+      // Next Module Button
+      document.getElementById('next-mod-btn').onclick = () => {
+        if (isPlaying) document.getElementById('play-prog-btn').click();
+        const nextIdx = (activeModIndex + 1) % CURRICULUM.length;
+        selectModule(nextIdx);
+      };
+
+      // Progression Player Loop
+      const playProgBtn = document.getElementById('play-prog-btn');
+      playProgBtn.onclick = () => {
+        if (isPlaying) {
+          clearInterval(playInterval);
+          isPlaying = false;
+          playProgBtn.innerText = 'Play Progression';
+          playProgBtn.classList.remove('active');
+          document.querySelectorAll('.prog-step').forEach(s => s.classList.remove('active'));
+        } else {
+          isPlaying = true;
+          playProgBtn.innerText = 'Stop';
+          playProgBtn.classList.add('active');
+
+          const mod = CURRICULUM[activeModIndex];
+          currentStepIdx = 0;
+          const bpm = parseInt(document.getElementById('tempo-range').value);
+          const intervalMs = (60000 / bpm) * 2;
+
+          triggerProgStep(currentStepIdx);
+          playInterval = setInterval(() => {
+            currentStepIdx = (currentStepIdx + 1) % mod.progression.length;
+            triggerProgStep(currentStepIdx);
+          }, intervalMs);
+        }
+      };
+
+      // Tempo Slider
+      const tempoSlider = document.getElementById('tempo-range');
+      tempoSlider.oninput = (e) => {
+        document.getElementById('bpm-val').innerText = e.target.value;
+        if (isPlaying) {
+          playProgBtn.click();
+          playProgBtn.click();
+        }
+      };
+    });
+  </script>
+</body>
+</html>
