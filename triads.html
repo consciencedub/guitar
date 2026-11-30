@@ -1,248 +1,497 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Triad Explorer | Shoegaze Guitar Workbench</title>
-<style>
-  :root { --ink:#1e293b; --muted:#64748b; --line:#e2e8f0; --accent:#7c3aed; --bg:#f8fafc; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--ink); padding:24px; }
-  .wrap { max-width:1000px; margin:0 auto; }
-  h1 { margin:0 0 4px; font-size:28px; }
-  .sub { color:var(--muted); margin:0 0 6px; }
-  .progress { font-size:14px; color:var(--muted); margin-bottom:18px; }
-  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:18px; }
-  .label { font-size:13px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin:0 0 10px; }
-  .roots { display:grid; grid-template-columns:repeat(12,1fr); gap:6px; }
-  .types { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
-  .btn { border:1px solid var(--line); background:#f1f5f9; border-radius:8px; padding:8px 4px; font-weight:600; cursor:pointer; color:var(--ink); font-size:14px; }
-  .btn:hover { border-color:#cbd5e1; }
-  .btn.on { background:var(--ink); color:#fff; border-color:var(--ink); }
-  .type.on { background:var(--accent); color:#fff; border-color:var(--accent); }
-  .layout { display:grid; grid-template-columns:1fr 1.6fr; gap:20px; }
-  .notes { display:flex; gap:8px; flex-wrap:wrap; }
-  .note { background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:8px 14px; font-weight:700; font-size:18px; }
-  .note small { display:block; font-size:10px; font-weight:600; color:var(--muted); text-align:center; }
-  svg { width:100%; height:auto; display:block; }
-  .legend { font-size:14px; color:var(--muted); margin-top:10px; line-height:1.7; }
-  .tab { font-family: ui-monospace, Menlo, monospace; font-size:16px; background:#f1f5f9; padding:6px 10px; border-radius:6px; display:inline-block; margin-top:8px; }
-  .row { display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-top:14px; }
-  .done { background:#ecfdf5; border-color:#10b981; color:#065f46; }
-  @media (max-width:720px) {
-    .layout { grid-template-columns:1fr; }
-    .roots { grid-template-columns:repeat(6,1fr); }
-    .types { grid-template-columns:repeat(2,1fr); }
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Triad Explorer | Shoegaze Guitar Workbench</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & WORKBENCH PALETTE
+       ========================================================================== */
+    :root {
+      --bg-base: #0b0d12;
+      --bg-surface: #131722;
+      --bg-surface-hover: #181d2b;
+      --bg-chip: #0f131c;
+      --border-subtle: #22293a;
+      --border-focus: #384461;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-indigo: #818cf8;
+      --accent-indigo-dim: rgba(129, 140, 248, 0.14);
+      --accent-cyan: #38bdf8;
+      --accent-cyan-dim: rgba(56, 189, 248, 0.14);
+      --accent-emerald: #34d399;
+      --accent-emerald-dim: rgba(52, 211, 153, 0.14);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(129, 140, 248, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 88% 85%, rgba(56, 189, 248, 0.07) 0%, transparent 44%);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       LAYOUT & HEADER
+       ========================================================================== */
+    .container {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    header.workbench-header {
+      padding: 3rem 0 2rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .back-link {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      margin-bottom: 1rem;
+      transition: color 0.2s ease;
+    }
+
+    .back-link:hover {
+      color: var(--accent-cyan);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+      background: var(--accent-cyan-dim);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.85rem;
+    }
+
+    .eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--accent-cyan);
+      box-shadow: 0 0 8px var(--accent-cyan);
+    }
+
+    h1 {
+      font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      margin-top: 0.6rem;
+      max-width: 620px;
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+    }
+
+    .progress {
+      margin-top: 1.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       MAIN PANELS
+       ========================================================================== */
+    main {
+      flex: 1;
+      padding: 2.25rem 0 3.5rem;
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.85rem;
+    }
+
+    /* ==========================================================================
+       BUTTONS & CHIPS (matches workbench filter pills)
+       ========================================================================== */
+    .roots {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 0.4rem;
+    }
+
+    .types {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+    }
+
+    .btn {
+      appearance: none;
+      background: var(--bg-chip);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 0.5rem 0.4rem;
+      border-radius: 0.6rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--border-focus);
+      color: var(--text-primary);
+    }
+
+    .btn.on {
+      background: var(--accent-indigo-dim);
+      border-color: rgba(129, 140, 248, 0.5);
+      color: #e0e7ff;
+    }
+
+    .btn.done {
+      background: var(--accent-emerald-dim);
+      border-color: rgba(52, 211, 153, 0.4);
+      color: var(--accent-emerald);
+    }
+
+    .row {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+
+    .row .btn {
+      flex: 1;
+      min-width: 160px;
+    }
+
+    /* ==========================================================================
+       LAYOUT GRID
+       ========================================================================== */
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 1.25rem;
+    }
+
+    .notes {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .note {
+      background: var(--bg-chip);
+      border: 1px solid var(--border-focus);
+      border-radius: 0.6rem;
+      padding: 0.5rem 0.85rem;
+      font-weight: 700;
+      font-size: 1.1rem;
+      text-align: center;
+      color: var(--text-primary);
+    }
+
+    .note small {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .legend {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-top: 0.85rem;
+      line-height: 1.7;
+    }
+
+    .tab {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      background: var(--bg-chip);
+      border: 1px solid var(--border-subtle);
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.5rem;
+      display: inline-block;
+      margin-top: 0.85rem;
+      color: var(--accent-cyan);
+    }
+
+    .tab-caption {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 0.4rem;
+    }
+
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* ==========================================================================
+       FOOTER
+       ========================================================================== */
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 1.5rem 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .footer-mono {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+    }
+
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; }
+      .roots { grid-template-columns: repeat(6, 1fr); }
+      .types { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 640px) {
+      header.workbench-header {
+        padding: 2rem 0 1.5rem;
+      }
+    }
+  </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>Triad Explorer</h1>
-  <p class="sub">Learn triads, sus chords, and 7ths with playable fretboard voicings and finger numbers.</p>
-  <div class="progress" id="progress"></div>
 
-  <div class="card">
-    <p class="label">Root note</p>
-    <div class="roots" id="roots"></div>
-  </div>
-
-  <div class="card">
-    <p class="label">Chord type</p>
-    <div class="types" id="types"></div>
-  </div>
-
-  <div class="layout">
-    <div class="card">
-      <p class="label">Notes</p>
-      <div class="notes" id="notes"></div>
-      <div class="legend">
-        <div>Red dots with numbers: fret these with the finger shown (1 index, 2 middle, 3 ring, 4 pinky).</div>
-        <div>Yellow dots: every other place the chord notes appear.</div>
-        <div>x: string not played. Ring on the left: open string.</div>
+  <header class="workbench-header">
+    <div class="container">
+      <a class="back-link" href="./">&larr; Back to Workbench</a>
+      <div class="eyebrow">
+        <span class="eyebrow-dot"></span>
+        <span>Chord Shapes &amp; Fingering</span>
       </div>
-      <div id="tab"></div>
+      <h1>Triad Explorer</h1>
+      <p class="subtitle">
+        Learn triads, sus chords, and sevenths with playable fretboard voicings and numbered fingering.
+      </p>
+      <div class="progress" id="progress"></div>
     </div>
+  </header>
 
-    <div class="card">
-      <p class="label">Fretboard (high E at top, low E at bottom)</p>
-      <div id="fretboard"></div>
-      <div class="row">
-        <button class="btn" id="next"></button>
-        <button class="btn" id="practice"></button>
+  <main>
+    <div class="container">
+      <div class="panel">
+        <p class="label">Root note</p>
+        <div class="roots" id="roots"></div>
+      </div>
+
+      <div class="panel">
+        <p class="label">Chord type</p>
+        <div class="types" id="types"></div>
+      </div>
+
+      <div class="layout">
+        <div class="panel">
+          <p class="label">Notes</p>
+          <div class="notes" id="notes"></div>
+          <div class="legend">
+            <div>Cyan dots with numbers: fret with that finger (1 index, 2 middle, 3 ring, 4 pinky).</div>
+            <div>Yellow dots: other places the chord notes appear.</div>
+            <div>x: string not played. Green ring: open string.</div>
+          </div>
+          <div id="tab"></div>
+        </div>
+
+        <div class="panel">
+          <p class="label">Fretboard (high E at top, low E at bottom)</p>
+          <div id="fretboard"></div>
+          <div class="row">
+            <button class="btn" id="next"></button>
+            <button class="btn" id="practice"></button>
+          </div>
+        </div>
       </div>
     </div>
-  </div>
-</div>
+  </main>
 
-<script>
-  const STR = ['E','B','G','D','A','E']; // top to bottom: high E to low E
-  const NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-  const TYPES = {
-    major:{name:'Major', iv:[0,4,7]},
-    minor:{name:'Minor', iv:[0,3,7]},
-    aug:{name:'Augmented (+5)', iv:[0,4,8]},
-    dim:{name:'Diminished (°5)', iv:[0,3,6]},
-    sus2:{name:'Sus2', iv:[0,2,7]},
-    sus4:{name:'Sus4', iv:[0,5,7]},
-    maj7:{name:'Major 7', iv:[0,4,7,11]},
-    min7:{name:'Minor 7', iv:[0,3,7,10]},
-    dom7:{name:'Dominant 7', iv:[0,4,7,10]}
-  };
-  const KEY = 'triad-explorer-practiced';
-  let practiced = {};
-  try { practiced = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
-  let state = { root:'C', type:'major', v:0 };
+  <footer>
+    <div class="container footer-inner">
+      <span>Shoegaze Guitar Workbench &bull; Zero-dependency static web tools</span>
+      <span class="footer-mono">consciencedub.github.io/guitar</span>
+    </div>
+  </footer>
 
-  const chordNotes = (root, type) => {
-    const r = NOTES.indexOf(root);
-    return TYPES[type].iv.map(i => NOTES[(r + i) % 12]);
-  };
-  const noteAt = (s, f) => NOTES[(NOTES.indexOf(STR[s]) + f) % 12];
+  <script>
+    const STR = ['E','B','G','D','A','E']; // top to bottom: high E to low E
+    const NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+    const TYPES = {
+      major:{name:'Major', iv:[0,4,7]},
+      minor:{name:'Minor', iv:[0,3,7]},
+      aug:{name:'Augmented (+5)', iv:[0,4,8]},
+      dim:{name:'Diminished (°5)', iv:[0,3,6]},
+      sus2:{name:'Sus2', iv:[0,2,7]},
+      sus4:{name:'Sus4', iv:[0,5,7]},
+      maj7:{name:'Major 7', iv:[0,4,7,11]},
+      min7:{name:'Minor 7', iv:[0,3,7,10]},
+      dom7:{name:'Dominant 7', iv:[0,4,7,10]}
+    };
+    const KEY = 'triad-explorer-practiced';
+    let practiced = {};
+    try { practiced = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+    let state = { root:'C', type:'major', v:0 };
 
-  // Find playable shapes: each sounding string picks a fret (or is muted),
-  // all chord tones are present, and fretted notes fit in a 4-fret span.
-  function findVoicings(root, type) {
-    const chord = chordNotes(root, type);
-    const set = new Set(chord);
-    const out = [], seen = new Set();
-    for (let start = 0; start <= 9; start++) {
-      const frets = [0];
-      for (let f = start; f <= start + 3; f++) if (f > 0) frets.push(f);
-      const cand = [];
-      for (let s = 0; s < 6; s++) {
-        const opts = [null];
-        frets.forEach(f => { if (set.has(noteAt(s, f))) opts.push(f); });
-        cand.push(opts);
-      }
-      const cur = Array(6).fill(null);
-      const dfs = s => {
-        if (s === 6) {
-          const picked = [];
-          cur.forEach((f, i) => { if (f !== null) picked.push({ string:i, fret:f }); });
-          if (picked.length < 3) return;
-          const covered = new Set(picked.map(p => noteAt(p.string, p.fret)));
-          if (covered.size !== chord.length) return;
-          const fr = picked.filter(p => p.fret > 0).map(p => p.fret);
-          if (fr.length && Math.max(...fr) - Math.min(...fr) > 3) return;
-          const key = picked.map(p => p.string + ':' + p.fret).join(',');
-          if (!seen.has(key)) { seen.add(key); out.push(picked); }
-          return;
+    const chordNotes = (root, type) => {
+      const r = NOTES.indexOf(root);
+      return TYPES[type].iv.map(i => NOTES[(r + i) % 12]);
+    };
+    const noteAt = (s, f) => NOTES[(NOTES.indexOf(STR[s]) + f) % 12];
+
+    function findVoicings(root, type) {
+      const chord = chordNotes(root, type);
+      const set = new Set(chord);
+      const out = [], seen = new Set();
+      for (let start = 0; start <= 9; start++) {
+        const frets = [0];
+        for (let f = start; f <= start + 3; f++) if (f > 0) frets.push(f);
+        const cand = [];
+        for (let s = 0; s < 6; s++) {
+          const opts = [null];
+          frets.forEach(f => { if (set.has(noteAt(s, f))) opts.push(f); });
+          cand.push(opts);
         }
-        for (const f of cand[s]) { cur[s] = f; dfs(s + 1); }
-        cur[s] = null;
-      };
-      dfs(0);
-    }
-    const low = v => { const fr = v.filter(p => p.fret > 0).map(p => p.fret); return fr.length ? Math.min(...fr) : 0; };
-    out.sort((a, b) => low(a) - low(b) || b.length - a.length);
-    return out.slice(0, 12);
-  }
-
-  // Finger numbers: 1 = index at the lowest fretted position, up to 4 = pinky.
-  function fingers(v) {
-    const fr = v.filter(p => p.fret > 0);
-    const m = fr.length ? Math.min(...fr.map(p => p.fret)) : 0;
-    const map = {};
-    fr.forEach(p => { map[p.string + '-' + p.fret] = p.fret - m + 1; });
-    return map;
-  }
-
-  function fretboardSVG(v, chordSet) {
-    const fmap = fingers(v);
-    const inV = new Set(v.map(p => p.string + '-' + p.fret));
-    const playedStrings = new Set(v.map(p => p.string));
-    const fx = f => 60 + (f - 0.5) * (440 / 12);
-    const strY = i => 30 + i * 36;
-    let s = '<svg viewBox="0 0 520 250" xmlns="http://www.w3.org/2000/svg">';
-    s += '<rect x="60" y="20" width="440" height="200" fill="#8b7355"/>';
-    for (let f = 0; f <= 12; f++) {
-      const x = 60 + f * (440 / 12);
-      s += `<line x1="${x}" y1="20" x2="${x}" y2="220" stroke="#333" stroke-width="${f === 0 ? 5 : 1.5}"/>`;
-    }
-    [3,5,7,9].forEach(f => s += `<circle cx="${fx(f)}" cy="120" r="4" fill="#5a4a3a"/>`);
-    s += `<circle cx="${fx(12)}" cy="90" r="4" fill="#5a4a3a"/><circle cx="${fx(12)}" cy="150" r="4" fill="#5a4a3a"/>`;
-    for (let i = 0; i < 6; i++) {
-      const y = strY(i);
-      s += `<line x1="60" y1="${y}" x2="500" y2="${y}" stroke="#e5e7eb" stroke-width="${1 + i * 0.4}"/>`;
-      s += `<text x="12" y="${y + 5}" font-size="13" font-weight="700" fill="#333">${STR[i]}</text>`;
-      if (!playedStrings.has(i)) s += `<text x="40" y="${y + 5}" font-size="14" font-weight="700" text-anchor="middle" fill="#64748b">x</text>`;
-    }
-    for (let f = 1; f <= 12; f++) s += `<text x="${fx(f)}" y="240" font-size="11" text-anchor="middle" fill="#333">${f}</text>`;
-    for (let i = 0; i < 6; i++) {
-      for (let f = 0; f <= 12; f++) {
-        const x = f === 0 ? 40 : fx(f), y = strY(i), key = i + '-' + f;
-        if (inV.has(key)) {
-          if (f === 0) {
-            s += `<circle cx="${x}" cy="${y}" r="10" fill="none" stroke="#16a34a" stroke-width="3"/>`;
-          } else {
-            s += `<circle cx="${x}" cy="${y}" r="12" fill="#ef4444" stroke="#7f1d1d" stroke-width="2"/>`;
-            s += `<text x="${x}" y="${y + 4}" font-size="11" font-weight="700" text-anchor="middle" fill="#fff">${fmap[key]}</text>`;
+        const cur = Array(6).fill(null);
+        const dfs = s => {
+          if (s === 6) {
+            const picked = [];
+            cur.forEach((f, i) => { if (f !== null) picked.push({ string:i, fret:f }); });
+            if (picked.length < 3) return;
+            const covered = new Set(picked.map(p => noteAt(p.string, p.fret)));
+            if (covered.size !== chord.length) return;
+            const fr = picked.filter(p => p.fret > 0).map(p => p.fret);
+            if (fr.length && Math.max(...fr) - Math.min(...fr) > 3) return;
+            const key = picked.map(p => p.string + ':' + p.fret).join(',');
+            if (!seen.has(key)) { seen.add(key); out.push(picked); }
+            return;
           }
-        } else if (f > 0 && chordSet.has(noteAt(i, f))) {
-          s += `<circle cx="${x}" cy="${y}" r="6" fill="#facc15" stroke="#333" stroke-width="1"/>`;
+          for (const f of cand[s]) { cur[s] = f; dfs(s + 1); }
+          cur[s] = null;
+        };
+        dfs(0);
+      }
+      const low = v => { const fr = v.filter(p => p.fret > 0).map(p => p.fret); return fr.length ? Math.min(...fr) : 0; };
+      out.sort((a, b) => low(a) - low(b) || b.length - a.length);
+      return out.slice(0, 12);
+    }
+
+    function fingers(v) {
+      const fr = v.filter(p => p.fret > 0);
+      const m = fr.length ? Math.min(...fr.map(p => p.fret)) : 0;
+      const map = {};
+      fr.forEach(p => { map[p.string + '-' + p.fret] = p.fret - m + 1; });
+      return map;
+    }
+
+    function fretboardSVG(v, chordSet) {
+      const fmap = fingers(v);
+      const inV = new Set(v.map(p => p.string + '-' + p.fret));
+      const playedStrings = new Set(v.map(p => p.string));
+      const fx = f => 60 + (f - 0.5) * (440 / 12);
+      const strY = i => 30 + i * 36;
+      let s = '<svg viewBox="0 0 520 250" xmlns="http://www.w3.org/2000/svg">';
+      s += '<rect x="60" y="20" width="440" height="200" rx="4" fill="#3b2f22"/>';
+      for (let f = 0; f <= 12; f++) {
+        const x = 60 + f * (440 / 12);
+        s += `<line x1="${x}" y1="20" x2="${x}" y2="220" stroke="${f === 0 ? '#e2e8f0' : '#64748b'}" stroke-width="${f === 0 ? 5 : 1.5}"/>`;
+      }
+      [3,5,7,9].forEach(f => s += `<circle cx="${fx(f)}" cy="120" r="4" fill="#64748b"/>`);
+      s += `<circle cx="${fx(12)}" cy="90" r="4" fill="#64748b"/><circle cx="${fx(12)}" cy="150" r="4" fill="#64748b"/>`;
+      for (let i = 0; i < 6; i++) {
+        const y = strY(i);
+        s += `<line x1="60" y1="${y}" x2="500" y2="${y}" stroke="#cbd5e1" stroke-width="${1 + i * 0.4}"/>`;
+        s += `<text x="14" y="${y + 5}" font-size="13" font-weight="700" fill="#94a3b8">${STR[i]}</text>`;
+        if (!playedStrings.has(i)) s += `<text x="40" y="${y + 5}" font-size="14" font-weight="700" text-anchor="middle" fill="#64748b">x</text>`;
+      }
+      for (let f = 1; f <= 12; f++) s += `<text x="${fx(f)}" y="240" font-size="11" text-anchor="middle" fill="#94a3b8">${f}</text>`;
+      for (let i = 0; i < 6; i++) {
+        for (let f = 0; f <= 12; f++) {
+          const x = f === 0 ? 40 : fx(f), y = strY(i), key = i + '-' + f;
+          if (inV.has(key)) {
+            if (f === 0) {
+              s += `<circle cx="${x}" cy="${y}" r="10" fill="none" stroke="#34d399" stroke-width="3"/>`;
+            } else {
+              s += `<circle cx="${x}" cy="${y}" r="12" fill="#38bdf8" stroke="#0b0d12" stroke-width="2"/>`;
+              s += `<text x="${x}" y="${y + 4}" font-size="11" font-weight="700" text-anchor="middle" fill="#0b0d12">${fmap[key]}</text>`;
+            }
+          } else if (f > 0 && chordSet.has(noteAt(i, f))) {
+            s += `<circle cx="${x}" cy="${y}" r="6" fill="#facc15" stroke="#0b0d12" stroke-width="1"/>`;
+          }
         }
       }
+      return s + '</svg>';
     }
-    return s + '</svg>';
-  }
 
-  function render() {
-    const { root, type } = state;
-    const chord = chordNotes(root, type);
-    const chordSet = new Set(chord);
-    const vs = findVoicings(root, type);
-    const idx = vs.length ? state.v % vs.length : 0;
-    const v = vs[idx] || [];
-    const key = root + '-' + type;
-    const count = Object.keys(practiced).filter(k => practiced[k]).length;
-    const total = Object.keys(TYPES).length * 12;
+    function render() {
+      const { root, type } = state;
+      const chord = chordNotes(root, type);
+      const chordSet = new Set(chord);
+      const vs = findVoicings(root, type);
+      const idx = vs.length ? state.v % vs.length : 0;
+      const v = vs[idx] || [];
+      const key = root + '-' + type;
+      const count = Object.keys(practiced).filter(k => practiced[k]).length;
+      const total = Object.keys(TYPES).length * 12;
 
-    document.getElementById('progress').textContent = `${count} of ${total} chord shapes marked practiced (${Math.round(count / total * 100)}%)`;
+      document.getElementById('progress').textContent =
+        `${count} of ${total} chord shapes marked practiced (${Math.round(count / total * 100)}%)`;
 
-    document.getElementById('roots').innerHTML = NOTES.map(n =>
-      `<button class="btn ${n === root ? 'on' : ''}" data-root="${n}">${n}</button>`).join('');
-
-    document.getElementById('types').innerHTML = Object.entries(TYPES).map(([k, t]) =>
-      `<button class="btn type ${k === type ? 'on' : ''}" data-type="${k}">${t.name}</button>`).join('');
-
-    document.getElementById('notes').innerHTML = chord.map((n, i) =>
-      `<div class="note"><small>${['Root','3rd','5th','7th'][i] || ''}</small>${n}</div>`).join('');
-
-    const tab = STR.map((_, s) => {
-      const p = v.find(x => x.string === s);
-      return p ? p.fret : 'x';
-    }).join(' ');
-    document.getElementById('tab').innerHTML =
-      `<div class="tab">${tab}</div><div class="legend">Tab, high E to low E</div>`;
-
-    document.getElementById('fretboard').innerHTML = fretboardSVG(v, chordSet);
-
-    const nextBtn = document.getElementById('next');
-    nextBtn.style.display = vs.length > 1 ? '' : 'none';
-    nextBtn.textContent = `Next voicing (${idx + 1}/${vs.length})`;
-    nextBtn.dataset.next = '1';
-
-    const pBtn = document.getElementById('practice');
-    pBtn.textContent = practiced[key] ? '✓ Practiced' : '○ Mark practiced';
-    pBtn.className = 'btn' + (practiced[key] ? ' done' : '');
-    pBtn.dataset.practice = key;
-  }
-
-  document.addEventListener('click', e => {
-    const t = e.target.closest('[data-root],[data-type],[data-next],[data-practice]');
-    if (!t) return;
-    if (t.dataset.root) { state.root = t.dataset.root; state.v = 0; }
-    else if (t.dataset.type) { state.type = t.dataset.type; state.v = 0; }
-    else if (t.dataset.next) { state.v++; }
-    else if (t.dataset.practice) {
-      practiced[t.dataset.practice] = !practiced[t.dataset.practice];
-      try { localStorage.setItem(KEY, JSON.stringify(practiced)); } catch (err) {}
-    }
-    render();
-  });
-
-  render();
-</script>
-</body>
-</html>
+      document.getElementById('roots').innerHTML = NOTES.map(n =>
+        `<button class="btn ${n === root ? 'on' : ''}"
