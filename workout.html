@@ -62,11 +62,16 @@
     .grid-12 { display: grid; grid-template-columns: repeat(12, 1fr); gap: 0.4rem; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
     .grid-plan { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.5rem; }
+    .grid-rhythm { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.5rem; margin-top: 0.75rem; }
     .tab { font-family: var(--font-mono); font-size: 1rem; background: var(--bg-chip); border: 1px solid var(--border-subtle); padding: 0.4rem 0.75rem; border-radius: 0.5rem; display: inline-block; margin-top: 0.6rem; color: var(--accent-cyan); }
     .big { font-size: 1.6rem; font-weight: 700; color: var(--accent-cyan); margin: 0.5rem 0; min-height: 2.2rem; }
     .beat { font-family: var(--font-mono); font-size: 2rem; font-weight: 700; color: var(--accent-indigo); }
+    .strum-row { display: flex; gap: 0.5rem; margin: 1rem 0; flex-wrap: wrap; }
+    .strum { min-width: 48px; text-align: center; padding: 0.5rem; border-radius: 0.5rem; background: var(--bg-chip); border: 1px solid var(--border-subtle); font-size: 1.2rem; color: var(--text-secondary); }
+    .strum.hit { background: var(--accent-cyan-dim); border-color: var(--accent-cyan); color: var(--accent-cyan); }
     svg { width: 100%; height: auto; display: block; }
     footer { border-top: 1px solid var(--border-subtle); padding: 1.5rem 0; font-size: 0.8rem; color: var(--text-muted); }
+    .tab-panel { display: none; }
     @media (max-width: 760px) {
       .grid-2 { grid-template-columns: 1fr; }
       .grid-12 { grid-template-columns: repeat(6, 1fr); }
@@ -120,22 +125,20 @@
       <!-- Rhythm -->
       <section id="tab-rhythm" class="tab-panel">
         <div class="panel">
+          <p class="label">Choose a subdivision</p>
+          <p class="muted">Each option shows its strumming pattern, plays the matching click, and includes a tip. Start slowly, then raise the tempo in small steps.</p>
+          <div class="grid-rhythm" id="rhythm-options"></div>
+        </div>
+        <div class="panel">
           <p class="label">Metronome</p>
           <div class="row" style="margin-bottom:1rem">
             <label>BPM <span id="bpm-val">80</span></label>
             <input type="range" id="bpm" min="40" max="160" value="80" oninput="$('bpm-val').textContent=this.value" onchange="if(metro) startMetro()" />
-            <select id="subdiv" onchange="if(metro) startMetro()">
-              <option value="1">Quarter notes</option>
-              <option value="2" selected>Eighth notes</option>
-              <option value="3">Triplets</option>
-              <option value="4">Sixteenth notes</option>
-            </select>
-          </div>
-          <div class="row">
             <button class="btn" id="metro-btn" onclick="toggleMetro()">Start</button>
             <span class="beat" id="beat-num">–</span>
           </div>
-          <p class="muted">The accent marks each quarter-note beat. Practice slowly first, then increase the tempo in small steps.</p>
+          <div class="strum-row" id="strum-pattern"></div>
+          <p class="muted" id="rhythm-note"></p>
         </div>
       </section>
 
@@ -209,7 +212,16 @@
       document.querySelectorAll('.tab-panel').forEach(p => p.style.display = p.id === 'tab-' + name ? 'block' : 'none');
     }
 
+    // ---------- Shared audio ----------
+    let ac = null;
+    function audioCtx() {
+      if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      return ac;
+    }
+
     // ---------- CAGED ----------
+    // Each shape: which string holds the root, and fret offsets relative to the root fret.
     const SHAPES = [
       { name: 'C shape', root: 1, off: [null, 0, -1, -3, -2, -3] },
       { name: 'A shape', root: 1, off: [null, 0, 2, 2, 2, 0] },
@@ -228,202 +240,7 @@
       return null;
     }
 
-    function renderCaged() {
-      const root = $('caged-root').value;
+    function renderCaged(root) {
       $('caged-out').innerHTML = SHAPES.map(sh => {
         const fr = shapeFrets(root, sh);
-        if (!fr) return `<div class="panel"><h3>${sh.name}</h3><p class="muted">No position up to fret 12.</p></div>`;
-        const tab = fr.map(x => x === null ? 'x' : x).slice().reverse().join(' ');
-        const svg = board((i, f) => fr[i] === f ? { fill: noteAt(i, f) === root ? '#facc15' : '#38bdf8' } : null);
-        return `<div class="panel"><h3>${root} ${sh.name}</h3>${svg}<div class="tab">${tab}</div></div>`;
-      }).join('');
-    }
-
-    // ---------- Ear training ----------
-    const EAR = [
-      { name: 'Major', iv: [0, 4, 7] },
-      { name: 'Minor', iv: [0, 3, 7] },
-      { name: 'Sus2', iv: [0, 2, 7] },
-      { name: 'Sus4', iv: [0, 5, 7] },
-      { name: 'Power (5)', iv: [0, 7] },
-      { name: 'Major 7', iv: [0, 4, 7, 11] },
-      { name: 'Minor 7', iv: [0, 3, 7, 10] },
-      { name: 'Dominant 7', iv: [0, 4, 7, 10] },
-      { name: 'Diminished 7', iv: [0, 3, 6, 9] },
-      { name: 'Minor 7 flat 5', iv: [0, 3, 6, 10] }
-    ];
-    let ac = null;
-    const quiz = { cur: null, score: 0, total: 0, answered: false };
-
-    function audioCtx() {
-      if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
-      if (ac.state === 'suspended') ac.resume();
-      return ac;
-    }
-
-    function tone(freq, t, dur, type = 'triangle', vol = 0.2) {
-      const c = audioCtx();
-      const o = c.createOscillator(), g = c.createGain();
-      o.type = type;
-      o.frequency.value = freq;
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g); g.connect(c.destination);
-      o.start(t); o.stop(t + dur + 0.05);
-    }
-
-    function playChord(iv) {
-      const t0 = audioCtx().currentTime + 0.05;
-      iv.forEach((semi, i) => tone(146.83 * Math.pow(2, semi / 12), t0 + i * 0.04, 2.5));
-    }
-
-    function renderEar(feedback = '') {
-      $('ear-choices').innerHTML = EAR.map((c, i) =>
-        `<button class="btn" onclick="answer(${i})">${c.name}</button>`).join('');
-      $('ear-score').textContent = `Score: ${quiz.score} / ${quiz.total}`;
-      $('ear-feedback').textContent = feedback;
-    }
-
-    function newQuestion() {
-      quiz.cur = EAR[Math.floor(Math.random() * EAR.length)];
-      quiz.answered = false;
-    }
-
-    function playQuiz() {
-      if (quiz.cur) playChord(quiz.cur.iv);
-    }
-
-    function nextQuestion() {
-      newQuestion();
-      renderEar();
-      playQuiz();
-    }
-
-    function answer(idx) {
-      if (!quiz.cur || quiz.answered) return;
-      quiz.answered = true;
-      quiz.total++;
-      const ok = EAR[idx] === quiz.cur;
-      if (ok) quiz.score++;
-      renderEar(ok ? 'Correct!' : `Not quite. It was ${quiz.cur.name}.`);
-    }
-
-    // ---------- Metronome ----------
-    let metro = null, count = 0;
-
-    function click(accent) {
-      const c = audioCtx(), t = c.currentTime;
-      const o = c.createOscillator(), g = c.createGain();
-      o.type = 'square';
-      o.frequency.value = accent ? 1400 : 900;
-      g.gain.setValueAtTime(accent ? 0.25 : 0.12, t);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
-      o.connect(g); g.connect(c.destination);
-      o.start(t); o.stop(t + 0.06);
-    }
-
-    function metroTick() {
-      const sub = +$('subdiv').value;
-      const accent = count % sub === 0;
-      click(accent);
-      if (accent) $('beat-num').textContent = (Math.floor(count / sub) % 4) + 1;
-      count++;
-    }
-
-    function startMetro() {
-      stopMetro();
-      count = 0;
-      const bpm = +$('bpm').value, sub = +$('subdiv').value;
-      audioCtx();
-      metroTick();
-      metro = setInterval(metroTick, 60000 / (bpm * sub));
-      $('metro-btn').textContent = 'Stop';
-    }
-
-    function stopMetro() {
-      if (metro) clearInterval(metro);
-      metro = null;
-      $('metro-btn').textContent = 'Start';
-    }
-
-    function toggleMetro() {
-      metro ? stopMetro() : startMetro();
-    }
-
-    // ---------- Pentatonic ----------
-    const SCALES = {
-      minor: [0, 3, 5, 7, 10],
-      major: [0, 2, 4, 7, 9]
-    };
-
-    function renderPent() {
-      const r = +$('pent-root').value;
-      const iv = SCALES[$('pent-type').value];
-      const set = new Set(iv.map(i => NOTES[(r + i) % 12]));
-      const rootName = NOTES[r];
-      $('pent-board').innerHTML = board((i, f) => {
-        const n = noteAt(i, f);
-        return set.has(n) ? { fill: n === rootName ? '#facc15' : '#38bdf8' } : null;
-      });
-      $('pent-notes').textContent = iv.map(i => NOTES[(r + i) % 12]).join(', ');
-    }
-
-    // ---------- 30-day planner ----------
-    const PLAN = [
-      'Timing with a metronome', 'Fingertip placement and fret buzz', 'Building speed gradually',
-      'Rhythm subdivisions', 'Ear training: chord types', 'Major chord shapes', 'Minor chord shapes',
-      'E shape variations', 'A shape variations', 'D shape variations', 'Sus chords and open strings',
-      'Bass string root notes', 'Hammer-ons and pull-offs', 'Alternate picking', 'Syncing picking and legato',
-      'One-tone bends', 'Pitched whammy bends', 'Trills', 'Tapping runs', 'Pinched harmonics',
-      'Combining techniques', 'Improvising with one scale', 'Major key soloing', 'Phrasing around roots',
-      'Rhythm in solos', 'Position shift licks', 'Improv jams', 'Developing a basic lick',
-      'Full routine review', 'Test yourself'
-    ];
-    let plan = {};
-    try { plan = JSON.parse(localStorage.getItem('workout30') || '{}'); } catch (e) {}
-
-    function renderPlan() {
-      const done = Object.values(plan).filter(Boolean).length;
-      $('plan-progress').textContent = `${done} of 30 days done (${Math.round(done / 30 * 100)}%)`;
-      $('plan-list').innerHTML = PLAN.map((t, i) =>
-        `<button class="btn ${plan[i] ? 'done' : ''}" onclick="togglePlan(${i})">Day ${i + 1}: ${t}</button>`).join('');
-    }
-
-    function togglePlan(i) {
-      plan[i] = !plan[i];
-      try { localStorage.setItem('workout30', JSON.stringify(plan)); } catch (e) {}
-      renderPlan();
-    }
-
-    // ---------- Init ----------
-    $('caged-roots').innerHTML = NOTES.map(n =>
-      `<button class="btn" data-root="${n}" onclick="pickRoot('${n}')">${n}</button>`).join('');
-    $('pent-root').innerHTML = NOTES.map((n, i) => `<option value="${i}" ${i === 0 ? 'selected' : ''}>${n}</option>`).join('');
-    $('subdiv').selectedIndex = 1;
-
-    let cagedRoot = 'C';
-    function pickRoot(n) {
-      cagedRoot = n;
-      document.querySelectorAll('#caged-roots .btn').forEach(b => b.classList.toggle('on', b.dataset.root === n));
-      renderCagedFor(n);
-    }
-    function renderCagedFor(root) {
-      $('caged-out').innerHTML = SHAPES.map(sh => {
-        const fr = shapeFrets(root, sh);
-        if (!fr) return `<div class="panel"><h3>${sh.name}</h3><p class="muted">No position up to fret 12.</p></div>`;
-        const tab = fr.map(x => x === null ? 'x' : x).slice().reverse().join(' ');
-        const svg = board((i, f) => fr[i] === f ? { fill: noteAt(i, f) === root ? '#facc15' : '#38bdf8' } : null);
-        return `<div class="panel"><h3>${root} ${sh.name}</h3>${svg}<div class="tab">${tab}</div></div>`;
-      }).join('');
-    }
-
-    pickRoot('C');
-    newQuestion();
-    renderEar();
-    renderPent();
-    renderPlan();
-    showTab('caged');
-  </script>
-</body>
-</html>
+        if (!fr) return `<div class="panel"><h3>${sh.name}</h3>
