@@ -98,3 +98,655 @@
       <!-- Shared transport -->
       <div class="panel">
         <p class="label">Transport</p>
+        <div class="row">
+          <button class="btn primary" id="play-btn" onclick="toggleT()">Start</button>
+          <label>BPM <span id="bpm-val">90</span></label>
+          <input type="range" id="bpm" min="50" max="160" value="90" oninput="setBpm(this.value)" />
+          <span class="beat" id="bar-num">–</span>
+        </div>
+        <div class="row" style="margin-top:0.9rem">
+          <label class="toggle"><input type="checkbox" id="t-click" checked /> Click</label>
+          <label class="toggle"><input type="checkbox" id="t-drums" checked /> Drums</label>
+          <select id="t-style">
+            <option value="rock">Rock</option>
+            <option value="funk">Funk</option>
+            <option value="halftime">Half-time</option>
+            <option value="sparse">Sparse (shoegaze)</option>
+          </select>
+          <label class="toggle"><input type="checkbox" id="t-chords" checked /> Chords</label>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn" data-tab="pent" onclick="showTab('pent')">Pentatonic</button>
+        <button class="tab-btn" data-tab="backing" onclick="showTab('backing')">Backing Track</button>
+        <button class="tab-btn" data-tab="phrase" onclick="showTab('phrase')">Phrasing</button>
+        <button class="tab-btn" data-tab="improv" onclick="showTab('improv')">Improv</button>
+        <button class="tab-btn" data-tab="drills" onclick="showTab('drills')">Lead Drills</button>
+        <button class="tab-btn" data-tab="seq" onclick="showTab('seq')">Drum Sequencer</button>
+      </div>
+
+      <!-- Pentatonic -->
+      <section id="tab-pent" class="tab-panel">
+        <div class="panel">
+          <div class="row" style="margin-bottom:1rem">
+            <label>Root</label>
+            <select id="pent-root" onchange="renderPent()"></select>
+            <select id="pent-type" onchange="renderPent()">
+              <option value="minor">Minor pentatonic</option>
+              <option value="major">Major pentatonic</option>
+            </select>
+            <select id="pent-pos" onchange="renderPent()">
+              <option value="all">Whole neck</option>
+              <option value="0">Box 1</option>
+              <option value="1">Box 2</option>
+              <option value="2">Box 3</option>
+              <option value="3">Box 4</option>
+              <option value="4">Box 5</option>
+            </select>
+          </div>
+          <div id="pent-board"></div>
+          <p class="muted">Gold: root. Blue: other scale notes. Each box covers five frets, so the five boxes fit together across the neck.</p>
+        </div>
+      </section>
+
+      <!-- Backing track -->
+      <section id="tab-backing" class="tab-panel">
+        <div class="panel">
+          <p class="label">Presets</p>
+          <div class="row">
+            <button class="btn" onclick="applyPreset('major')">Major</button>
+            <button class="btn" onclick="applyPreset('minor')">Minor</button>
+            <button class="btn" onclick="applyPreset('shoegaze')">Shoegaze</button>
+          </div>
+        </div>
+        <div class="panel">
+          <p class="label">Your progression (one chord per bar)</p>
+          <div id="slots"></div>
+          <div class="row" style="margin-top:0.75rem">
+            <button class="btn" onclick="addBar()">+ Add bar</button>
+          </div>
+          <p class="muted">Press Start in the transport bar to hear it. Turn off Chords to practice without the backing. Pick the scale on the Pentatonic tab, then solo over the top.</p>
+        </div>
+      </section>
+
+      <!-- Phrasing -->
+      <section id="tab-phrase" class="tab-panel">
+        <div class="panel">
+          <p class="label">Current chord</p>
+          <div id="phrase-list"></div>
+          <div id="phrase-board"></div>
+          <p class="text-block" id="phrase-info"></p>
+          <p class="muted">Uses the scale from the Pentatonic tab. Gold marks the chord root. Try to land on it on the first beat of each bar.</p>
+        </div>
+      </section>
+
+      <!-- Improv -->
+      <section id="tab-improv" class="tab-panel">
+        <div class="panel">
+          <p class="label">Improv prompt</p>
+          <div class="row">
+            <button class="btn primary" onclick="newPrompt()">New prompt</button>
+          </div>
+          <p class="text-block" id="prompt-text">Press New prompt to start. Start the transport for a click or backing track.</p>
+          <div id="five-notes"></div>
+        </div>
+      </section>
+
+      <!-- Lead drills -->
+      <section id="tab-drills" class="tab-panel">
+        <div class="panel">
+          <div class="row" style="margin-bottom:1rem">
+            <label>Drill</label>
+            <select id="drill-sel" onchange="renderDrill(-1)">
+              <option value="0">Hammer-on ladder</option>
+              <option value="1">Pull-off run</option>
+              <option value="2">Alternate picking run</option>
+              <option value="3">Bend and release</option>
+            </select>
+          </div>
+          <div id="drill-board"></div>
+          <div id="drill-steps"></div>
+          <p class="text-block" id="drill-text"></p>
+          <p class="muted">Press Start in the transport bar. Each note plays on an eighth note, and the drill loops. Mute the click or drums as needed.</p>
+        </div>
+      </section>
+
+      <!-- Drum sequencer -->
+      <section id="tab-seq" class="tab-panel">
+        <div class="panel">
+          <p class="label">Drum sequencer</p>
+          <div class="row">
+            <button class="btn primary" id="seq-play" onclick="toggleSeq()">Play</button>
+            <label>BPM <span id="seq-bpm-val">100</span></label>
+            <input type="range" id="seq-bpm" min="60" max="160" value="100" oninput="setSeqBpm(this.value)" />
+          </div>
+          <p class="muted" id="seq-chain"></p>
+        </div>
+
+        <div class="panel">
+          <p class="label">Patterns</p>
+          <div class="row" id="pat-row"></div>
+          <p class="muted">Pick a pattern to edit. Tick "In loop" to include it. Patterns in the loop play in order (A, B, C, D) and repeat.</p>
+        </div>
+
+        <div class="panel">
+          <div class="row" style="justify-content:space-between; margin-bottom:0.75rem">
+            <p class="label" id="seq-pattern-name" style="margin:0"></p>
+            <button class="btn" onclick="clearPattern()">Clear pattern</button>
+          </div>
+          <div class="scroll-x"><div id="seq-grid"></div></div>
+          <p class="muted">Each cell is a sixteenth note. Blue cells are hits. The brighter cells mark each beat.</p>
+        </div>
+
+        <div class="panel">
+          <p class="label">Samples</p>
+          <div id="seq-samples"></div>
+          <p class="muted" id="seq-warn"></p>
+          <p class="muted">Samples load from a folder named <code>samples</code> beside this page. The file names match the Oberheim DMX pack you downloaded.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">Shoegaze Guitar Workbench &bull; Inspired by Total Guitar's 30-Day Workout (February 2024)</div>
+  </footer>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+    const TUNING = ['E','A','D','G','B','E']; // index 0 = low E, index 5 = high E
+    const BASE = [82.41, 110, 146.83, 196, 246.94, 329.63]; // open string frequencies, same order
+    const noteAt = (s, f) => NOTES[(NOTES.indexOf(TUNING[s]) + f) % 12];
+    const freqOf = (s, f) => BASE[s] * Math.pow(2, f / 12);
+    const GOLD = '#facc15', BLUE = '#38bdf8';
+
+    // Fretboard: high E on top, low E on bottom.
+    function board(hl) {
+      const fx = f => f === 0 ? 40 : 60 + (f - 0.5) * (440 / 12);
+      const fy = s => 30 + (5 - s) * 36;
+      let s = '<svg viewBox="0 0 520 250" xmlns="http://www.w3.org/2000/svg">';
+      s += '<rect x="60" y="20" width="440" height="200" rx="4" fill="#3b2f22"/>';
+      for (let f = 0; f <= 12; f++) {
+        const x = 60 + f * (440 / 12);
+        s += `<line x1="${x}" y1="20" x2="${x}" y2="220" stroke="${f === 0 ? '#e2e8f0' : '#64748b'}" stroke-width="${f === 0 ? 5 : 1.5}"/>`;
+      }
+      [3, 5, 7, 9].forEach(f => s += `<circle cx="${fx(f)}" cy="120" r="4" fill="#64748b"/>`);
+      s += `<circle cx="${fx(12)}" cy="90" r="4" fill="#64748b"/><circle cx="${fx(12)}" cy="150" r="4" fill="#64748b"/>`;
+      for (let i = 0; i < 6; i++) {
+        const y = fy(i);
+        s += `<line x1="60" y1="${y}" x2="500" y2="${y}" stroke="#cbd5e1" stroke-width="${1 + (5 - i) * 0.4}"/>`;
+        s += `<text x="14" y="${y + 5}" font-size="13" font-weight="700" fill="#94a3b8">${TUNING[i]}</text>`;
+      }
+      for (let f = 1; f <= 12; f++) s += `<text x="${fx(f)}" y="240" font-size="11" text-anchor="middle" fill="#94a3b8">${f}</text>`;
+      for (let i = 0; i < 6; i++) {
+        for (let f = 0; f <= 12; f++) {
+          const h = hl(i, f);
+          if (!h) continue;
+          const x = fx(f), y = fy(i);
+          s += `<circle cx="${x}" cy="${y}" r="11" fill="${h.fill}" stroke="#0b0d12" stroke-width="2"/>`;
+          if (h.label) s += `<text x="${x}" y="${y + 3.5}" font-size="9" font-weight="700" text-anchor="middle" fill="#0b0d12">${h.label}</text>`;
+        }
+      }
+      return s + '</svg>';
+    }
+
+    function showTab(name) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+      document.querySelectorAll('.tab-panel').forEach(p => p.style.display = p.id === 'tab-' + name ? 'block' : 'none');
+      if (name === 'phrase') renderPhrasing(currentBar());
+      if (name === 'drills') renderDrill(-1);
+      if (name === 'pent') renderPent();
+    }
+
+    // ---------- Audio ----------
+    let AC = null;
+    function ctx() {
+      if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+      if (AC.state === 'suspended') AC.resume();
+      return AC;
+    }
+    function osc(type, freq, t, dur, peak) {
+      const c = ctx();
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type;
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(t); o.stop(t + dur + 0.05);
+    }
+    function noise(t, dur, peak, hp) {
+      const c = ctx();
+      const n = Math.floor(c.sampleRate * dur);
+      const buf = c.createBuffer(1, n, c.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      const f = c.createBiquadFilter();
+      f.type = 'highpass'; f.frequency.value = hp;
+      const g = c.createGain();
+      g.gain.setValueAtTime(peak, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(f); f.connect(g); g.connect(c.destination);
+      src.start(t); src.stop(t + dur + 0.02);
+    }
+    function kick(t) {
+      const c = ctx();
+      const o = c.createOscillator(), g = c.createGain();
+      o.frequency.setValueAtTime(150, t);
+      o.frequency.exponentialRampToValueAtTime(40, t + 0.12);
+      g.gain.setValueAtTime(0.9, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+      o.connect(g); g.connect(c.destination);
+      o.start(t); o.stop(t + 0.3);
+    }
+    function snare(t) { noise(t, 0.18, 0.4, 1500); }
+    function hat(t, vol) { noise(t, 0.05, vol, 7000); }
+    function clickSound(accent, t) { osc('square', accent ? 1400 : 900, t, 0.05, accent ? 0.25 : 0.12); }
+    function pluck(freq, t) { osc('triangle', freq, t, 0.35, 0.2); }
+    function chordSound(freqs, t) { freqs.forEach(f => osc('triangle', f, t, 2.2, 0.07)); }
+
+    // ---------- Chords ----------
+    const QUAL = {
+      maj:  { label: 'major', suffix: '',     iv: [0, 4, 7] },
+      min:  { label: 'minor', suffix: 'm',    iv: [0, 3, 7] },
+      '7':  { label: 'dom 7', suffix: '7',    iv: [0, 4, 7, 10] },
+      maj7: { label: 'maj 7', suffix: 'maj7', iv: [0, 4, 7, 11] },
+      min7: { label: 'min 7', suffix: 'm7',   iv: [0, 3, 7, 10] },
+      sus2: { label: 'sus 2', suffix: 'sus2', iv: [0, 2, 7] }
+    };
+    const chordName = c => c.root + QUAL[c.q].suffix;
+    function chordFreqs(c) {
+      const base = 48 + NOTES.indexOf(c.root); // around C3
+      return QUAL[c.q].iv.map(i => 440 * Math.pow(2, (base + i - 69) / 12));
+    }
+
+    const PRESETS = {
+      major: [{root:'C',q:'maj'}, {root:'F',q:'maj'}, {root:'G',q:'maj'}, {root:'C',q:'maj'}],
+      minor: [{root:'A',q:'min'}, {root:'F',q:'maj'}, {root:'C',q:'maj'}, {root:'G',q:'maj'}],
+      shoegaze: [{root:'C',q:'maj7'}, {root:'A',q:'min7'}, {root:'F',q:'maj7'}, {root:'G',q:'sus2'}]
+    };
+    let prog = PRESETS.minor.map(c => ({ ...c }));
+
+    function renderSlots() {
+      $('slots').innerHTML = prog.map((c, i) => `
+        <div class="slot">
+          <span class="slot-num">${i + 1}</span>
+          <select onchange="setSlot(${i}, 'root', this.value)">
+            ${NOTES.map(n => `<option ${n === c.root ? 'selected' : ''}>${n}</option>`).join('')}
+          </select>
+          <select onchange="setSlot(${i}, 'q', this.value)">
+            ${Object.keys(QUAL).map(q => `<option value="${q}" ${q === c.q ? 'selected' : ''}>${QUAL[q].label}</option>`).join('')}
+          </select>
+          <span class="muted" style="margin:0">${chordName(c)}</span>
+          <button class="btn" onclick="removeBar(${i})">Remove</button>
+        </div>`).join('');
+    }
+    function setSlot(i, key, val) { prog[i][key] = val; renderSlots(); }
+    function addBar() { if (prog.length < 8) { prog.push({ root: 'C', q: 'maj' }); renderSlots(); } }
+    function removeBar(i) { if (prog.length > 1) { prog.splice(i, 1); renderSlots(); } }
+    function applyPreset(name) { prog = PRESETS[name].map(c => ({ ...c })); renderSlots(); }
+
+    // ---------- Pentatonic and scale helpers ----------
+    const PENT = { minor: [0, 3, 5, 7, 10], major: [0, 2, 4, 7, 9] };
+
+    function scaleInfo() {
+      const r = +$('pent-root').value;
+      const iv = PENT[$('pent-type').value];
+      return {
+        r,
+        set: new Set(iv.map(i => NOTES[(r + i) % 12])),
+        starts: iv.map(i => (r + i + 8) % 12).sort((a, b) => a - b)
+      };
+    }
+
+    function renderPent() {
+      const sc = scaleInfo();
+      const pos = $('pent-pos').value;
+      const [lo, hi] = pos === 'all' ? [0, 12] : [sc.starts[+pos], sc.starts[+pos] + 4];
+      $('pent-board').innerHTML = board((i, f) => {
+        const n = noteAt(i, f);
+        if (!sc.set.has(n) || f < lo || f > hi) return null;
+        return { fill: n === NOTES[sc.r] ? GOLD : BLUE, label: n };
+      });
+    }
+
+    // ---------- Phrasing ----------
+    function currentBar() {
+      return T.playing && T.bar >= 0 ? T.bar : 0;
+    }
+
+    function renderPhrasing(bar) {
+      const idx = bar < 0 ? 0 : bar % prog.length;
+      const c = prog[idx];
+      const sc = scaleInfo();
+      $('phrase-list').innerHTML = prog.map((ch, i) =>
+        `<span class="chip ${i === idx ? 'on' : ''}">${chordName(ch)}</span>`).join('');
+      $('phrase-board').innerHTML = board((i, f) => {
+        const n = noteAt(i, f);
+        if (n === c.root) return { fill: GOLD, label: n };
+        if (sc.set.has(n)) return { fill: BLUE, label: n };
+        return null;
+      });
+      $('phrase-info').textContent = `Bar ${idx + 1}: ${chordName(c)}. Gold marks the chord root. Aim to land on it on the first beat.`;
+    }
+
+    // ---------- Improv ----------
+    const PROMPTS = [
+      'One-note jam: play only the root. Shape it with rhythm, dynamics, and silence.',
+      'One-string jam: stay on the low E string and phrase melodically.',
+      'Five-note jam: use only the five random notes shown below.'
+    ];
+    function newPrompt() {
+      const i = Math.floor(Math.random() * PROMPTS.length);
+      $('prompt-text').textContent = PROMPTS[i];
+      if (i === 2) {
+        const five = [...NOTES].sort(() => Math.random() - 0.5).slice(0, 5);
+        $('five-notes').innerHTML = five.map(n => `<span class="chip on">${n}</span>`).join('');
+      } else {
+        $('five-notes').innerHTML = '';
+      }
+    }
+
+    // ---------- Lead drills ----------
+    const DRILLS = [
+      { notes: [{s:5,f:5,t:'Pick'}, {s:5,f:7,t:'H'}, {s:5,f:8,t:'H'}, {s:5,f:7,t:'P'}, {s:5,f:5,t:'P'}],
+        text: 'Pick the first note, hammer on to 7 and 8, then pull off back down to 5. Keep the pull-offs as loud as the hammer-ons.' },
+      { notes: [{s:4,f:8,t:'Pick'}, {s:4,f:7,t:'P'}, {s:4,f:5,t:'P'}, {s:4,f:5,t:'Pick'}],
+        text: 'Pick once, then pull off down the string. The last note is picked again to restart the phrase.' },
+      { notes: [{s:3,f:5,t:'↓'}, {s:3,f:7,t:'↑'}, {s:3,f:9,t:'↓'}, {s:3,f:7,t:'↑'}],
+        text: 'Pick every note with alternating down and up strokes. Keep the motion small and let the pick do the work.' },
+      { notes: [{s:4,f:7,t:'Pick'}, {s:4,f:9,t:'Bend'}, {s:4,f:7,t:'Release'}],
+        text: 'Pluck the note, bend it up to the target pitch, then release back down. The sound plays the target pitch, so bend up to match it.' }
+    ];
+
+    function drillVisible() { return $('tab-drills').style.display === 'block'; }
+
+    function renderDrill(idx) {
+      const d = DRILLS[+$('drill-sel').value];
+      $('drill-board').innerHTML = board((i, f) => {
+        const k = d.notes.findIndex(n => n.s === i && n.f === f);
+        if (k < 0) return null;
+        return { fill: k === idx ? GOLD : BLUE, label: String(k + 1) };
+      });
+      $('drill-steps').innerHTML = d.notes.map((n, k) =>
+        `<span class="chip ${k === idx ? 'on' : ''}">${k + 1}. ${n.t}</span>`).join('');
+      $('drill-text').textContent = d.text;
+    }
+
+    // ---------- Shared transport ----------
+    const DRUMS = {
+      rock:     { kick: [0, 8],       snare: [4, 12],    hat: [0, 2, 4, 6, 8, 10, 12, 14], vol: 0.2 },
+      funk:     { kick: [0, 3, 8, 11], snare: [4, 12],   hat: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15], vol: 0.12 },
+      halftime: { kick: [0],          snare: [8],        hat: [0, 2, 4, 6, 8, 10, 12, 14], vol: 0.2 },
+      sparse:   { kick: [0, 8],       snare: [8],        hat: [0, 4, 8, 12], vol: 0.2 }
+    };
+
+    const T = { bpm: 90, timer: null, step: 0, playing: false, bar: -1 };
+
+    function stepMs() { return 60000 / T.bpm / 4; }
+
+    function tickStep(s) {
+      const t = ctx().currentTime + 0.02;
+      const s16 = s % 16;
+      const bar = Math.floor(s / 16) % prog.length;
+      if ($('t-click').checked && s % 4 === 0) clickSound(s16 === 0, t);
+      if ($('t-drums').checked) {
+        const p = DRUMS[$('t-style').value];
+        if (p.kick.includes(s16)) kick(t);
+        if (p.snare.includes(s16)) snare(t);
+        if (p.hat.includes(s16)) hat(t, p.vol);
+      }
+      if ($('t-chords').checked && s16 === 0) chordSound(chordFreqs(prog[bar]), t);
+      if (s16 === 0) {
+        T.bar = bar;
+        $('bar-num').textContent = `Bar ${bar + 1}`;
+      }
+    }
+
+    function onStep(s) {
+      if (s === -1) { renderDrill(-1); renderPhrasing(-1); return; }
+      if (s % 16 === 0 && $('tab-phrase').style.display === 'block') renderPhrasing(Math.floor(s / 16) % prog.length);
+      if (s % 2 === 0 && drillVisible()) {
+        const d = DRILLS[+$('drill-sel').value];
+        const idx = (s / 2) % d.notes.length;
+        const n = d.notes[idx];
+        pluck(freqOf(n.s, n.f), ctx().currentTime + 0.02);
+        renderDrill(idx);
+      }
+    }
+
+    function runStep() {
+      const s = T.step;
+      tickStep(s);
+      onStep(s);
+      T.step++;
+    }
+
+    function startT() {
+      if (T.playing) return;
+      ctx();
+      T.playing = true;
+      T.step = 0;
+      runStep();
+      T.timer = setInterval(runStep, stepMs());
+      $('play-btn').textContent = 'Stop';
+    }
+
+    function stopT() {
+      clearInterval(T.timer);
+      T.timer = null;
+      T.playing = false;
+      T.bar = -1;
+      $('play-btn').textContent = 'Start';
+      $('bar-num').textContent = '–';
+      onStep(-1);
+    }
+
+    function toggleT() { T.playing ? stopT() : startT(); }
+
+    function setBpm(v) {
+      T.bpm = +v;
+      $('bpm-val').textContent = v;
+      if (T.playing) {
+        clearInterval(T.timer);
+        T.timer = setInterval(runStep, stepMs());
+      }
+    }
+
+    // ---------- Drum sequencer ----------
+    const SAMPLE_DIR = 'samples/';
+    const SEQ_TRACKS = [
+      { name: 'Kick', file: '04_BASS_02.wav' },
+      { name: 'Snare', file: '06_SNARE_01.wav' },
+      { name: 'Closed hi-hat', file: '09_HI-HAT_CLOSED.wav' },
+      { name: 'Open hi-hat', file: '11_HI-HAT_OPEN.wav' },
+      { name: 'Ride', file: '18_RIDE_01.wav' },
+      { name: 'Crash', file: '20_CRASH.wav' },
+      { name: 'Floor tom', file: '13_TOM_02.wav' },
+      { name: 'Rack tom', file: '14_TOM_03.wav' }
+    ];
+    const sampleBuffers = new Array(SEQ_TRACKS.length).fill(null);
+    const sampleOk = new Array(SEQ_TRACKS.length).fill(false);
+
+    function emptyGrid() { return SEQ_TRACKS.map(() => new Array(16).fill(false)); }
+
+    // hits: { trackIndex: [step, step, ...] }
+    function gridFrom(hits) {
+      const g = emptyGrid();
+      Object.entries(hits).forEach(([t, steps]) => steps.forEach(s => g[+t][s] = true));
+      return g;
+    }
+
+    const SEQ = {
+      bpm: 100, playing: false, timer: null, count: 0, nextTime: 0, edit: 0,
+      patterns: [
+        { name: 'A', active: true,  grid: gridFrom({0:[0,8], 1:[4,12], 2:[0,2,4,6,8,10,12,14]}) },
+        { name: 'B', active: true,  grid: gridFrom({0:[0,8,10], 1:[4,12], 2:[0,2,4,6,8,10,12,14], 3:[14]}) },
+        { name: 'C', active: false, grid: gridFrom({0:[0,8], 1:[4,12], 4:[0,2,4,6,8,10,12,14]}) },
+        { name: 'D', active: false, grid: gridFrom({0:[0,8], 1:[4,12,14,15], 2:[0,4,8,12], 6:[13,14], 7:[10,11]}) }
+      ]
+    };
+
+    async function loadSamples() {
+      const c = ctx();
+      await Promise.all(SEQ_TRACKS.map(async (t, i) => {
+        try {
+          const res = await fetch(SAMPLE_DIR + t.file);
+          if (!res.ok) throw new Error('missing');
+          sampleBuffers[i] = await c.decodeAudioData(await res.arrayBuffer());
+          sampleOk[i] = true;
+        } catch (e) {
+          sampleOk[i] = false;
+        }
+      }));
+      renderSeqStatus();
+    }
+
+    function playSample(i, when) {
+      const b = sampleBuffers[i];
+      if (!b) return;
+      const c = ctx();
+      const src = c.createBufferSource();
+      src.buffer = b;
+      src.connect(c.destination);
+      src.start(when);
+    }
+
+    function activePats() {
+      return SEQ.patterns.map((p, i) => i).filter(i => SEQ.patterns[i].active);
+    }
+
+    function scheduleStep(count, when) {
+      const act = activePats();
+      if (!act.length) return;
+      const bar = Math.floor(count / 16);
+      const step = count % 16;
+      const pi = act[bar % act.length];
+      const grid = SEQ.patterns[pi].grid;
+      grid.forEach((row, t) => { if (row[step]) playSample(t, when); });
+      const delay = Math.max(0, (when - ctx().currentTime) * 1000);
+      setTimeout(() => showPlayhead(step, pi), delay);
+    }
+
+    // Lookahead scheduler: runs every 25 ms and queues steps about 0.12 s ahead,
+    // so timing stays steady even when the browser is busy.
+    function seqScheduler() {
+      const c = ctx();
+      while (SEQ.nextTime < c.currentTime + 0.12) {
+        scheduleStep(SEQ.count, SEQ.nextTime);
+        SEQ.nextTime += 60 / SEQ.bpm / 4;
+        SEQ.count++;
+      }
+    }
+
+    function startSeq() {
+      if (SEQ.playing) return;
+      const c = ctx();
+      SEQ.playing = true;
+      SEQ.count = 0;
+      SEQ.nextTime = c.currentTime + 0.05;
+      seqScheduler();
+      SEQ.timer = setInterval(seqScheduler, 25);
+      $('seq-play').textContent = 'Stop';
+      renderChain();
+    }
+
+    function stopSeq() {
+      clearInterval(SEQ.timer);
+      SEQ.timer = null;
+      SEQ.playing = false;
+      $('seq-play').textContent = 'Play';
+      showPlayhead(-1, -1);
+    }
+
+    function toggleSeq() { SEQ.playing ? stopSeq() : startSeq(); }
+
+    function setSeqBpm(v) {
+      SEQ.bpm = +v;
+      $('seq-bpm-val').textContent = v;
+    }
+
+    function showPlayhead(step, pi) {
+      if (step >= 0 && !SEQ.playing) return;
+      document.querySelectorAll('.pat-btn').forEach(b => b.classList.toggle('playing', +b.dataset.pat === pi));
+      document.querySelectorAll('.seq-cell').forEach(c => c.classList.toggle('now', +c.dataset.s === step));
+    }
+
+    function renderSeq() {
+      renderPatButtons();
+      renderSeqGrid();
+      renderChain();
+      renderSeqStatus();
+    }
+
+    function renderPatButtons() {
+      $('pat-row').innerHTML = SEQ.patterns.map((p, i) => `
+        <div class="pat-card">
+          <button class="btn pat-btn ${i === SEQ.edit ? 'on' : ''}" data-pat="${i}" onclick="editPat(${i})">Pattern ${p.name}</button>
+          <label class="toggle"><input type="checkbox" ${p.active ? 'checked' : ''} onchange="togglePat(${i}, this.checked)" /> In loop</label>
+        </div>`).join('');
+    }
+
+    function editPat(i) { SEQ.edit = i; renderSeq(); }
+
+    function togglePat(i, on) {
+      SEQ.patterns[i].active = on;
+      renderPatButtons();
+      renderChain();
+    }
+
+    function renderChain() {
+      const act = activePats();
+      $('seq-chain').textContent = act.length
+        ? `Loop: ${act.map(i => SEQ.patterns[i].name).join(' → ')} (repeats)`
+        : 'No patterns in the loop. Tick "In loop" on at least one pattern.';
+    }
+
+    function renderSeqGrid() {
+      const grid = SEQ.patterns[SEQ.edit].grid;
+      $('seq-pattern-name').textContent = `Editing pattern ${SEQ.patterns[SEQ.edit].name}`;
+      $('seq-grid').innerHTML = SEQ_TRACKS.map((t, ti) => `
+        <div class="seq-row">
+          <span class="seq-name ${sampleOk[ti] ? '' : 'missing'}">${t.name}</span>
+          ${grid[ti].map((on, s) => `<button class="seq-cell ${on ? 'on' : ''} ${s % 4 === 0 ? 'beat' : ''}" data-t="${ti}" data-s="${s}" onclick="toggleCell(${ti}, ${s})"></button>`).join('')}
+        </div>`).join('');
+    }
+
+    function toggleCell(t, s) {
+      const g = SEQ.patterns[SEQ.edit].grid;
+      g[t][s] = !g[t][s];
+      renderSeqGrid();
+    }
+
+    function clearPattern() {
+      SEQ.patterns[SEQ.edit].grid = emptyGrid();
+      renderSeqGrid();
+    }
+
+    function renderSeqStatus() {
+      $('seq-samples').innerHTML = SEQ_TRACKS.map((t, i) =>
+        `<span class="chip ${sampleOk[i] ? 'on' : ''}">${t.name}: ${sampleOk[i] ? 'loaded' : 'missing ' + t.file}</span>`).join('');
+      const anyOk = sampleOk.some(Boolean);
+      $('seq-warn').textContent = anyOk ? '' : 'No samples loaded yet. Add the WAV files to a samples folder next to this page, then reload. The site must be online, such as on GitHub Pages.';
+    }
+
+    // ---------- Init ----------
+    $('pent-root').innerHTML = NOTES.map((n, i) => `<option value="${i}">${n}</option>`).join('');
+    $('pent-root').value = '9'; // A
+    $('pent-type').value = 'minor';
+    $('drill-sel').value = '0';
+    $('seq-bpm').value = '100';
+    renderSlots();
+    renderPent();
+    renderPhrasing(0);
+    renderSeq();
+    loadSamples();
+    showTab('pent');
+  </script>
+</body>
+</html>
