@@ -54,6 +54,8 @@
     .label { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.75rem; }
     .muted { color: var(--text-secondary); font-size: 0.88rem; margin-top: 0.6rem; }
     .row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+    .group { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 1rem; }
+    .group-label { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; min-width: 60px; }
     select, input[type="range"] { background: var(--bg-chip); color: var(--text-primary); border: 1px solid var(--border-subtle); border-radius: 0.6rem; padding: 0.5rem 0.75rem; font-family: var(--font-sans); font-size: 0.9rem; }
     .btn { appearance: none; background: var(--bg-chip); border: 1px solid var(--border-subtle); color: var(--text-secondary); font-family: var(--font-sans); font-size: 0.85rem; font-weight: 500; padding: 0.5rem 0.9rem; border-radius: 0.6rem; cursor: pointer; text-align: left; }
     .btn:hover { border-color: var(--border-focus); color: var(--text-primary); }
@@ -103,7 +105,21 @@
         <div class="panel">
           <p class="label">Root note</p>
           <div class="grid-12" id="caged-roots"></div>
-          <p class="muted">Each card shows one of the five major shapes (C, A, G, E, D) for the chosen root, so you can see how they connect across the neck.</p>
+
+          <div class="group">
+            <span class="group-label">Quality</span>
+            <button class="btn" data-quality="major" onclick="setQuality('major')">Major</button>
+            <button class="btn" data-quality="minor" onclick="setQuality('minor')">Minor</button>
+          </div>
+
+          <div class="group">
+            <span class="group-label">View</span>
+            <button class="btn" data-view="chord" onclick="setView('chord')">Chord</button>
+            <button class="btn" data-view="arpeggio" onclick="setView('arpeggio')">Arpeggio</button>
+            <button class="btn" data-view="scale" onclick="setView('scale')">Scale</button>
+          </div>
+
+          <p class="muted" id="caged-caption"></p>
         </div>
         <div class="grid-2" id="caged-out"></div>
       </section>
@@ -178,8 +194,10 @@
     const NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
     const TUNING = ['E','A','D','G','B','E']; // index 0 = low E, index 5 = high E
     const noteAt = (s, f) => NOTES[(NOTES.indexOf(TUNING[s]) + f) % 12];
+    const GOLD = '#facc15', BLUE = '#38bdf8';
 
-    // Fretboard drawing: high E on top, low E on bottom
+    // Fretboard drawing: high E on top, low E on bottom.
+    // hl(stringIndex, fret) returns null, or { fill, label } for a highlighted dot.
     function board(hl) {
       const fx = f => f === 0 ? 40 : 60 + (f - 0.5) * (440 / 12);
       const fy = s => 30 + (5 - s) * 36;
@@ -201,7 +219,9 @@
         for (let f = 0; f <= 12; f++) {
           const h = hl(i, f);
           if (!h) continue;
-          s += `<circle cx="${fx(f)}" cy="${fy(i)}" r="11" fill="${h.fill}" stroke="#0b0d12" stroke-width="2"/>`;
+          const x = fx(f), y = fy(i);
+          s += `<circle cx="${x}" cy="${y}" r="11" fill="${h.fill}" stroke="#0b0d12" stroke-width="2"/>`;
+          if (h.label) s += `<text x="${x}" y="${y + 3.5}" font-size="9" font-weight="700" text-anchor="middle" fill="#0b0d12">${h.label}</text>`;
         }
       }
       return s + '</svg>';
@@ -221,8 +241,8 @@
     }
 
     // ---------- CAGED ----------
-    // Each shape: which string holds the root, and fret offsets relative to the root fret.
-    const SHAPES = [
+    // Each major shape: which string holds the root, and fret offsets from the root fret.
+    const CAGED_SHAPES = [
       { name: 'C shape', root: 1, off: [null, 0, -1, -3, -2, -3] },
       { name: 'A shape', root: 1, off: [null, 0, 2, 2, 2, 0] },
       { name: 'G shape', root: 0, off: [0, -1, -3, -3, -3, 0] },
@@ -230,29 +250,99 @@
       { name: 'D shape', root: 2, off: [null, null, 0, 2, 3, 2] }
     ];
 
-    function shapeFrets(root, sh) {
+    const MAJ_NAMES = { 0: 'R', 2: '2', 4: '3', 5: '4', 7: '5', 9: '6', 11: '7' };
+    const MIN_NAMES = { 0: 'R', 2: '2', 3: 'b3', 5: '4', 7: '5', 8: 'b6', 10: 'b7' };
+    const MAJ_SCALE = [0, 2, 4, 5, 7, 9, 11];
+    const MIN_SCALE = [0, 2, 3, 5, 7, 8, 10];
+    const MAJ_TONES = [0, 4, 7];
+    const MIN_TONES = [0, 3, 7];
+
+    const CAPTIONS = {
+      chord: 'Chord shapes: the notes of the chord in each position. Gold is the root.',
+      arpeggio: 'Chord tones across each position. Play them one at a time to run the arpeggio.',
+      scale: 'Every note of the scale in each position. Gold is the root.'
+    };
+
+    const cagedState = { root: 'C', quality: 'major', view: 'chord' };
+
+    // Find the major shape for this root: the root fret R and the fret of every string.
+    function cagedInfo(root, sh) {
       for (let R = 0; R <= 12; R++) {
         if (noteAt(sh.root, R) !== root) continue;
         const frets = sh.off.map(o => o === null ? null : R + o);
         const played = frets.filter(x => x !== null);
-        if (Math.min(...played) >= 0 && Math.max(...played) <= 12) return frets;
+        if (Math.min(...played) >= 0 && Math.max(...played) <= 12) return { R, frets };
       }
       return null;
     }
 
-    function renderCaged(root) {
-      $('caged-out').innerHTML = SHAPES.map(sh => {
-        const fr = shapeFrets(root, sh);
-        if (!fr) return `<div class="panel"><h3>${sh.name}</h3><p class="muted">No position up to fret 12.</p></div>`;
-        const tab = fr.map(x => x === null ? 'x' : x).slice().reverse().join(' ');
-        const svg = board((i, f) => fr[i] === f ? { fill: noteAt(i, f) === root ? '#facc15' : '#38bdf8' } : null);
-        return `<div class="panel"><h3>${root} ${sh.name}</h3>${svg}<div class="tab">${tab}</div></div>`;
+    // Minor version of a major shape: lower each major 3rd by one fret.
+    // If that would go below the nut, mute the string.
+    function minorize(root, frets) {
+      const rootIdx = NOTES.indexOf(root);
+      return frets.map((f, i) => {
+        if (f === null) return null;
+        const semi = (NOTES.indexOf(noteAt(i, f)) - rootIdx + 12) % 12;
+        if (semi !== 4) return f;
+        return f - 1 < 0 ? null : f - 1;
+      });
+    }
+
+    function renderCaged() {
+      const { root, quality, view } = cagedState;
+      const rootIdx = NOTES.indexOf(root);
+      const names = quality === 'major' ? MAJ_NAMES : MIN_NAMES;
+      const scale = quality === 'major' ? MAJ_SCALE : MIN_SCALE;
+      const tones = quality === 'major' ? MAJ_TONES : MIN_TONES;
+      const semiOf = (i, f) => (NOTES.indexOf(noteAt(i, f)) - rootIdx + 12) % 12;
+      const style = semi => ({ fill: semi === 0 ? GOLD : BLUE, label: names[semi] || '' });
+
+      $('caged-out').innerHTML = CAGED_SHAPES.map(sh => {
+        const info = cagedInfo(root, sh);
+        if (!info) return `<div class="panel"><h3>${sh.name}</h3><p class="muted">No position up to fret 12.</p></div>`;
+
+        const lo = Math.max(0, info.R - 1);
+        const hi = Math.min(12, info.R + 4);
+        let svg, tab;
+
+        if (view === 'chord') {
+          const frets = quality === 'major' ? info.frets : minorize(root, info.frets);
+          svg = board((i, f) => frets[i] === f ? style(semiOf(i, f)) : null);
+          tab = frets.map(x => x === null ? 'x' : x).slice().reverse().join(' ');
+        } else {
+          const set = view === 'arpeggio' ? tones : scale;
+          svg = board((i, f) => (f >= lo && f <= hi && set.includes(semiOf(i, f))) ? style(semiOf(i, f)) : null);
+          tab = `Frets ${lo} to ${hi}`;
+        }
+
+        const qualityName = quality === 'major' ? 'major' : 'minor';
+        return `<div class="panel"><h3>${root} ${qualityName} · ${sh.name}</h3>${svg}<div class="tab">${tab}</div></div>`;
       }).join('');
     }
 
+    function updateCagedButtons() {
+      document.querySelectorAll('[data-root]').forEach(b => b.classList.toggle('on', b.dataset.root === cagedState.root));
+      document.querySelectorAll('[data-quality]').forEach(b => b.classList.toggle('on', b.dataset.quality === cagedState.quality));
+      document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === cagedState.view));
+      $('caged-caption').textContent = CAPTIONS[cagedState.view];
+    }
+
     function pickRoot(n) {
-      document.querySelectorAll('#caged-roots .btn').forEach(b => b.classList.toggle('on', b.dataset.root === n));
-      renderCaged(n);
+      cagedState.root = n;
+      updateCagedButtons();
+      renderCaged();
+    }
+
+    function setQuality(q) {
+      cagedState.quality = q;
+      updateCagedButtons();
+      renderCaged();
+    }
+
+    function setView(v) {
+      cagedState.view = v;
+      updateCagedButtons();
+      renderCaged();
     }
 
     // ---------- Ear training ----------
@@ -400,19 +490,19 @@
     }
 
     // ---------- Pentatonic ----------
-    const SCALES = {
+    const PENT = {
       minor: [0, 3, 5, 7, 10],
       major: [0, 2, 4, 7, 9]
     };
 
     function renderPent() {
       const r = +$('pent-root').value;
-      const iv = SCALES[$('pent-type').value];
+      const iv = PENT[$('pent-type').value];
       const set = new Set(iv.map(i => NOTES[(r + i) % 12]));
       const rootName = NOTES[r];
       $('pent-board').innerHTML = board((i, f) => {
         const n = noteAt(i, f);
-        return set.has(n) ? { fill: n === rootName ? '#facc15' : '#38bdf8' } : null;
+        return set.has(n) ? { fill: n === rootName ? GOLD : BLUE } : null;
       });
       $('pent-notes').textContent = iv.map(i => NOTES[(r + i) % 12]).join(', ');
     }
