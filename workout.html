@@ -243,4 +243,219 @@
     function renderCaged(root) {
       $('caged-out').innerHTML = SHAPES.map(sh => {
         const fr = shapeFrets(root, sh);
-        if (!fr) return `<div class="panel"><h3>${sh.name}</h3>
+        if (!fr) return `<div class="panel"><h3>${sh.name}</h3><p class="muted">No position up to fret 12.</p></div>`;
+        const tab = fr.map(x => x === null ? 'x' : x).slice().reverse().join(' ');
+        const svg = board((i, f) => fr[i] === f ? { fill: noteAt(i, f) === root ? '#facc15' : '#38bdf8' } : null);
+        return `<div class="panel"><h3>${root} ${sh.name}</h3>${svg}<div class="tab">${tab}</div></div>`;
+      }).join('');
+    }
+
+    function pickRoot(n) {
+      document.querySelectorAll('#caged-roots .btn').forEach(b => b.classList.toggle('on', b.dataset.root === n));
+      renderCaged(n);
+    }
+
+    // ---------- Ear training ----------
+    const EAR = [
+      { name: 'Major', iv: [0, 4, 7] },
+      { name: 'Minor', iv: [0, 3, 7] },
+      { name: 'Sus2', iv: [0, 2, 7] },
+      { name: 'Sus4', iv: [0, 5, 7] },
+      { name: 'Power (5)', iv: [0, 7] },
+      { name: 'Major 7', iv: [0, 4, 7, 11] },
+      { name: 'Minor 7', iv: [0, 3, 7, 10] },
+      { name: 'Dominant 7', iv: [0, 4, 7, 10] },
+      { name: 'Diminished 7', iv: [0, 3, 6, 9] },
+      { name: 'Minor 7 flat 5', iv: [0, 3, 6, 10] }
+    ];
+    const quiz = { cur: null, score: 0, total: 0, answered: false };
+
+    function tone(freq, t, dur) {
+      const c = audioCtx();
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'triangle';
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.2, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(t); o.stop(t + dur + 0.05);
+    }
+
+    function playChord(iv) {
+      const t0 = audioCtx().currentTime + 0.05;
+      iv.forEach((semi, i) => tone(146.83 * Math.pow(2, semi / 12), t0 + i * 0.04, 2.5));
+    }
+
+    function renderEar(feedback = '') {
+      $('ear-choices').innerHTML = EAR.map((c, i) =>
+        `<button class="btn" onclick="answer(${i})">${c.name}</button>`).join('');
+      $('ear-score').textContent = `Score: ${quiz.score} / ${quiz.total}`;
+      $('ear-feedback').textContent = feedback;
+    }
+
+    function newQuestion() {
+      quiz.cur = EAR[Math.floor(Math.random() * EAR.length)];
+      quiz.answered = false;
+    }
+
+    function playQuiz() {
+      if (quiz.cur) playChord(quiz.cur.iv);
+    }
+
+    function nextQuestion() {
+      newQuestion();
+      renderEar();
+      playQuiz();
+    }
+
+    function answer(idx) {
+      if (!quiz.cur || quiz.answered) return;
+      quiz.answered = true;
+      quiz.total++;
+      const ok = EAR[idx] === quiz.cur;
+      if (ok) quiz.score++;
+      renderEar(ok ? 'Correct!' : `Not quite. It was ${quiz.cur.name}.`);
+    }
+
+    // ---------- Rhythm & metronome ----------
+    // ppb = strums per beat. pattern = strum directions for one repeat.
+    const RHYTHMS = [
+      { key: 'quarter', name: 'Quarter notes', ppb: 1, pattern: ['↓'],
+        text: 'One strum per beat, all downstrokes. Count 1 2 3 4 and keep every strum even.' },
+      { key: 'eighth', name: 'Eighth notes', ppb: 2, pattern: ['↓', '↑'],
+        text: 'Two strums per beat, alternating down and up. Keep your hand moving on the up strokes, even when you miss the strings.' },
+      { key: 'eighthTrip', name: 'Eighth-note triplets', ppb: 3, pattern: ['↓', '↑', '↓'],
+        text: 'Three evenly spaced strums in each beat. Say "trip-a-let" to feel the spacing.' },
+      { key: 'sixteenth', name: 'Sixteenth notes', ppb: 4, pattern: ['↓', '↑', '↓', '↑'],
+        text: 'Four strums per beat, alternating down and up. Keep your wrist small and relaxed.' },
+      { key: 'quarterTrip', name: 'Quarter-note triplets', ppb: 1.5, pattern: ['↓', '↑', '↓'],
+        text: 'Three evenly spaced strums across two beats, then the pattern repeats. Start at a slow tempo until the spacing feels natural.' }
+    ];
+    let rhythmKey = 'eighth';
+    let metro = null, count = 0;
+
+    function curRhythm() { return RHYTHMS.find(r => r.key === rhythmKey); }
+
+    function click(accent) {
+      const c = audioCtx(), t = c.currentTime;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'square';
+      o.frequency.value = accent ? 1400 : 900;
+      g.gain.setValueAtTime(accent ? 0.25 : 0.12, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+      o.connect(g); g.connect(c.destination);
+      o.start(t); o.stop(t + 0.06);
+    }
+
+    function showStrum(pos) {
+      document.querySelectorAll('.strum').forEach((el, i) => el.classList.toggle('hit', i === pos));
+    }
+
+    function renderRhythm() {
+      const r = curRhythm();
+      $('rhythm-options').innerHTML = RHYTHMS.map(x =>
+        `<button class="btn ${x.key === rhythmKey ? 'on' : ''}" onclick="setRhythm('${x.key}')">${x.name}</button>`).join('');
+      $('strum-pattern').innerHTML = r.pattern.map(p => `<span class="strum">${p}</span>`).join('');
+      $('rhythm-note').textContent = r.text;
+    }
+
+    function setRhythm(key) {
+      rhythmKey = key;
+      count = 0;
+      renderRhythm();
+      if (metro) startMetro();
+    }
+
+    function metroTick() {
+      const r = curRhythm();
+      const len = r.pattern.length;
+      const pos = count % len;
+      click(pos === 0);
+      $('beat-num').textContent = pos + 1;
+      showStrum(pos);
+      count++;
+    }
+
+    function startMetro() {
+      stopMetro();
+      count = 0;
+      const bpm = +$('bpm').value;
+      const r = curRhythm();
+      audioCtx();
+      metroTick();
+      metro = setInterval(metroTick, 60000 / (bpm * r.ppb));
+      $('metro-btn').textContent = 'Stop';
+    }
+
+    function stopMetro() {
+      if (metro) clearInterval(metro);
+      metro = null;
+      $('metro-btn').textContent = 'Start';
+      showStrum(-1);
+    }
+
+    function toggleMetro() {
+      metro ? stopMetro() : startMetro();
+    }
+
+    // ---------- Pentatonic ----------
+    const SCALES = {
+      minor: [0, 3, 5, 7, 10],
+      major: [0, 2, 4, 7, 9]
+    };
+
+    function renderPent() {
+      const r = +$('pent-root').value;
+      const iv = SCALES[$('pent-type').value];
+      const set = new Set(iv.map(i => NOTES[(r + i) % 12]));
+      const rootName = NOTES[r];
+      $('pent-board').innerHTML = board((i, f) => {
+        const n = noteAt(i, f);
+        return set.has(n) ? { fill: n === rootName ? '#facc15' : '#38bdf8' } : null;
+      });
+      $('pent-notes').textContent = iv.map(i => NOTES[(r + i) % 12]).join(', ');
+    }
+
+    // ---------- 30-day planner ----------
+    const PLAN = [
+      'Timing with a metronome', 'Fingertip placement and fret buzz', 'Building speed gradually',
+      'Rhythm subdivisions', 'Ear training: chord types', 'Major chord shapes', 'Minor chord shapes',
+      'E shape variations', 'A shape variations', 'D shape variations', 'Sus chords and open strings',
+      'Bass string root notes', 'Hammer-ons and pull-offs', 'Alternate picking', 'Syncing picking and legato',
+      'One-tone bends', 'Pitched whammy bends', 'Trills', 'Tapping runs', 'Pinched harmonics',
+      'Combining techniques', 'Improvising with one scale', 'Major key soloing', 'Phrasing around roots',
+      'Rhythm in solos', 'Position shift licks', 'Improv jams', 'Developing a basic lick',
+      'Full routine review', 'Test yourself'
+    ];
+    let plan = {};
+    try { plan = JSON.parse(localStorage.getItem('workout30') || '{}'); } catch (e) {}
+
+    function renderPlan() {
+      const done = Object.values(plan).filter(Boolean).length;
+      $('plan-progress').textContent = `${done} of 30 days done (${Math.round(done / 30 * 100)}%)`;
+      $('plan-list').innerHTML = PLAN.map((t, i) =>
+        `<button class="btn ${plan[i] ? 'done' : ''}" onclick="togglePlan(${i})">Day ${i + 1}: ${t}</button>`).join('');
+    }
+
+    function togglePlan(i) {
+      plan[i] = !plan[i];
+      try { localStorage.setItem('workout30', JSON.stringify(plan)); } catch (e) {}
+      renderPlan();
+    }
+
+    // ---------- Init ----------
+    $('caged-roots').innerHTML = NOTES.map(n =>
+      `<button class="btn" data-root="${n}" onclick="pickRoot('${n}')">${n}</button>`).join('');
+    $('pent-root').innerHTML = NOTES.map((n, i) => `<option value="${i}">${n}</option>`).join('');
+
+    pickRoot('C');
+    newQuestion();
+    renderEar();
+    renderPent();
+    renderRhythm();
+    renderPlan();
+    showTab('caged');
+  </script>
+</body>
+</html>
