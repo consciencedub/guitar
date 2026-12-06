@@ -62,25 +62,56 @@
       text-decoration: underline;
     }
 
-    .nav-jumps {
-      display: flex;
-      gap: 0.5rem;
-      align-items: center;
-    }
-
-    .jump-pill {
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      color: var(--accent);
-      padding: 0.28rem 0.7rem;
+    .progress-badge {
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      color: #86efac;
+      padding: 0.28rem 0.75rem;
       border-radius: 999px;
       font-size: 0.8rem;
       font-weight: 600;
-      text-decoration: none;
     }
 
-    .jump-pill:hover {
-      background: rgba(56, 189, 248, 0.22);
+    /* ================= TAB BAR ================= */
+    .tab-bar {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+    }
+
+    .tab-btn {
+      padding: 0.65rem 1.1rem;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.28);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
     }
 
     .card {
@@ -89,7 +120,6 @@
       border-radius: 14px;
       padding: 1.5rem;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
-      margin-bottom: 2rem;
     }
 
     .section-header {
@@ -106,7 +136,7 @@
     .section-header h1,
     .section-header h2 {
       margin: 0 0 0.25rem 0;
-      font-size: 1.4rem;
+      font-size: 1.38rem;
       letter-spacing: -0.01em;
     }
 
@@ -395,7 +425,7 @@
     }
 
     .lyf-note-chip {
-      padding: 0.35rem 0.7rem;
+      padding: 0.38rem 0.75rem;
       border-radius: 6px;
       border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.05);
@@ -411,18 +441,18 @@
       border-color: var(--purple);
     }
 
+    /* ================= GUIDED MODULES CHECKLIST ================= */
     .lyf-checklist {
-      margin-top: 1.35rem;
       display: grid;
-      gap: 0.6rem;
+      gap: 0.7rem;
     }
 
     .lyf-step-item {
       display: flex;
       align-items: flex-start;
-      gap: 0.7rem;
-      padding: 0.75rem 0.9rem;
-      border-radius: 8px;
+      gap: 0.75rem;
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
       background: rgba(255, 255, 255, 0.025);
       border: 1px solid var(--border);
       cursor: pointer;
@@ -430,14 +460,14 @@
     }
 
     .lyf-step-item:hover {
-      background: rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.055);
     }
 
     .lyf-step-item input[type="checkbox"] {
-      margin-top: 0.2rem;
+      margin-top: 0.22rem;
       accent-color: var(--green);
-      width: 17px;
-      height: 17px;
+      width: 18px;
+      height: 18px;
       cursor: pointer;
     }
 
@@ -448,15 +478,16 @@
 
     .lyf-step-title {
       font-weight: 600;
-      font-size: 0.93rem;
+      font-size: 0.96rem;
       color: #f8fafc;
       display: block;
-      margin-bottom: 0.15rem;
+      margin-bottom: 0.2rem;
     }
 
     .lyf-step-desc {
-      font-size: 0.83rem;
+      font-size: 0.85rem;
       color: var(--text-muted);
+      line-height: 1.45;
     }
 
     @media (max-width: 600px) {
@@ -471,6 +502,10 @@
         padding: 0.8rem 0.2rem;
         font-size: 1rem;
       }
+      .tab-btn {
+        flex: 1 1 auto;
+        text-align: center;
+      }
     }
   </style>
 </head>
@@ -478,19 +513,23 @@
   <div class="container">
     <nav class="top-nav">
       <a href="index.html" class="back-link">&larr; Shoegaze Guitar Workbench</a>
-      <div class="nav-jumps">
-        <a href="#gitori-section" class="jump-pill">1. Gitori Timed Drill</a>
-        <a href="#lyf-section" class="jump-pill">2. Learn Your Fretboard (LYF)</a>
-      </div>
+      <span class="progress-badge" id="global-progress-badge">Study Progress: 0 / 6 Modules</span>
     </nav>
 
+    <!-- WORKING TAB SWITCHER -->
+    <div class="tab-bar" role="tablist">
+      <button class="tab-btn active" type="button" role="tab" data-tab="tab-gitori">1. Gitori Timed Drill</button>
+      <button class="tab-btn" type="button" role="tab" data-tab="tab-lyf-map">2. LYF Vertical &amp; Horizontal Map</button>
+      <button class="tab-btn" type="button" role="tab" data-tab="tab-lyf-modules">3. Guided Study Modules</button>
+    </div>
+
     <!-- =========================================================
-         MODULE 1: GITORI TIMED RETRIEVAL DRILL + OCTAVE HINTS
+         TAB 1: GITORI TIMED RETRIEVAL DRILL + OCTAVE HINTS
          ========================================================= -->
-    <section id="gitori-section" class="card">
+    <section id="tab-gitori" class="tab-panel active card" role="tabpanel">
       <div class="section-header">
         <div>
-          <h1>1. Gitori Retrieval Drill</h1>
+          <h1>Gitori Retrieval Drill</h1>
           <p class="subtitle">Randomized natural-note recall &bull; Frets 0&ndash;11 &bull; Press keys A&ndash;G or tap buttons</p>
         </div>
         <div class="gitori-stats">
@@ -574,25 +613,21 @@
     </section>
 
     <!-- =========================================================
-         MODULE 2: LEARN YOUR FRETBOARD (VERTICAL + HORIZONTAL)
+         TAB 2: LEARN YOUR FRETBOARD (VERTICAL + HORIZONTAL MAP)
          ========================================================= -->
-    <section id="lyf-section" class="card">
+    <section id="tab-lyf-map" class="tab-panel card" role="tabpanel">
       <div class="section-header">
         <div>
-          <h2>2. Learn Your Fretboard (Vertical &amp; Horizontal System)</h2>
-          <p class="subtitle">Vertical fret checkpoints (0, 5, 10, 12) + full-neck natural note map &amp; guided modules</p>
-        </div>
-        <div class="gitori-stat-pill">
-          Modules Done: <strong id="lyf-progress-count">0 / 5</strong>
+          <h2>Learn Your Fretboard: Vertical &amp; Horizontal Map</h2>
+          <p class="subtitle">Vertical fret checkpoints (0, 5, 10, 12) + interactive natural-note finder across frets 0&ndash;15</p>
         </div>
       </div>
 
-      <!-- Vertical Anchor Cards -->
       <div class="lyf-anchor-grid">
         <div class="lyf-anchor-card">
           <h3>Open &amp; 12th Fret (Mirror)</h3>
           <div class="lyf-acronym">E &ndash; A &ndash; D &ndash; G &ndash; B &ndash; E</div>
-          <p>Fret 12 is an exact octave mirror of the open strings. Every pattern above 12 repeats frets 0&ndash;11.</p>
+          <p>Fret 12 is an exact octave mirror of the open strings. Everything above fret 12 repeats frets 0&ndash;11.</p>
         </div>
         <div class="lyf-anchor-card">
           <h3>5th Fret Vertical Row (17th Mirror)</h3>
@@ -606,7 +641,6 @@
         </div>
       </div>
 
-      <!-- Interactive Natural Note Map (Frets 0-15) -->
       <div class="lyf-filter-bar">
         <span class="lyf-filter-label">Highlight Natural Note:</span>
         <button class="lyf-note-chip active" type="button" data-lyf-note="ALL">All Naturals</button>
@@ -620,8 +654,19 @@
       </div>
 
       <div id="lyf-fretboard-wrap" class="fretboard-wrap"></div>
+    </section>
 
-      <!-- Guided Checkable Modules -->
+    <!-- =========================================================
+         TAB 3: GUIDED STUDY MODULES & EXERCISES
+         ========================================================= -->
+    <section id="tab-lyf-modules" class="tab-panel card" role="tabpanel">
+      <div class="section-header">
+        <div>
+          <h2>Guided Fretboard Curriculum</h2>
+          <p class="subtitle">Check off each stage as you master both the LYF landmarks and Gitori speed drills</p>
+        </div>
+      </div>
+
       <div class="lyf-checklist" id="lyf-checklist">
         <label class="lyf-step-item">
           <input type="checkbox" data-step="lyf_1" />
@@ -642,24 +687,32 @@
         <label class="lyf-step-item">
           <input type="checkbox" data-step="lyf_3" />
           <div>
-            <span class="lyf-step-title">Module 3: Horizontal String Walks (Ascending &amp; Descending)</span>
-            <span class="lyf-step-desc">Say every natural note aloud while ascending from Open to Fret 12 and descending back to Open on each string.</span>
+            <span class="lyf-step-title">Module 3: Gitori Anchor Strings (Low E &amp; A) Under 2.5s</span>
+            <span class="lyf-step-desc">Run the Gitori Timed Drill on Low E, then A, then E+A mixed until you hit a 20+ streak at 2.5s.</span>
           </div>
         </label>
 
         <label class="lyf-step-item">
           <input type="checkbox" data-step="lyf_4" />
           <div>
-            <span class="lyf-step-title">Module 4: Single-Note Cross-String Finding</span>
-            <span class="lyf-step-desc">Pick one note (e.g., C or F) and locate it on all 6 strings from Low E to High E, then High E back to Low E.</span>
+            <span class="lyf-step-title">Module 4: D &amp; G Octave-Shape Projection (2 Strings Up, 2 Frets Right)</span>
+            <span class="lyf-step-desc">Practice D and G strings with the Octave-Shape Hint enabled, then turn the hint off once recall is automatic.</span>
           </div>
         </label>
 
         <label class="lyf-step-item">
           <input type="checkbox" data-step="lyf_5" />
           <div>
-            <span class="lyf-step-title">Module 5: Upper Register Mirroring (Frets 12&ndash;22)</span>
-            <span class="lyf-step-desc">Map Frets 12, 17, and 22 as exact octave mirrors of Open, Fret 5, and Fret 10.</span>
+            <span class="lyf-step-title">Module 5: Direct B-String Mastery &amp; Horizontal String Walks</span>
+            <span class="lyf-step-desc">Memorize B-string natural notes directly (B-C-D-E-F-G-A-B) and walk ascending/descending notes across all 6 strings.</span>
+          </div>
+        </label>
+
+        <label class="lyf-step-item">
+          <input type="checkbox" data-step="lyf_6" />
+          <div>
+            <span class="lyf-step-title">Module 6: Single-Note Cross-String Finding &amp; Upper Register (12&ndash;22)</span>
+            <span class="lyf-step-desc">Locate any single natural note across all 6 strings (Low E to High E and back) and map Frets 12, 17, and 22.</span>
           </div>
         </label>
       </div>
@@ -668,6 +721,34 @@
 
   <script>
     (() => {
+      /* =========================================================
+         TAB NAVIGATION CONTROLLER
+         ========================================================= */
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+
+      function activateTab(tabId) {
+        tabButtons.forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tabId);
+        });
+        tabPanels.forEach(panel => {
+          panel.classList.toggle('active', panel.id === tabId);
+        });
+        history.replaceState(null, '', `#${tabId}`);
+      }
+
+      tabButtons.forEach(btn => {
+        btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+      });
+
+      const initialHash = window.location.hash.replace('#', '');
+      if (initialHash && document.getElementById(initialHash)) {
+        activateTab(initialHash);
+      }
+
+      /* =========================================================
+         SHARED MUSIC & FRETBOARD HELPERS
+         ========================================================= */
       const STRINGS = [
         { name: 'High E (1)', openMidi: 64 },
         { name: 'B (2)',      openMidi: 59 },
@@ -944,6 +1025,8 @@
 
       document.addEventListener('keydown', (e) => {
         if (!state.running) return;
+        const gitoriTabActive = document.getElementById('tab-gitori')?.classList.contains('active');
+        if (!gitoriTabActive) return;
         const key = e.key.toUpperCase();
         if (NATURALS.has(key)) handleAnswer(key);
       });
@@ -951,10 +1034,10 @@
       renderGitoriFretboard(null);
 
       /* =========================================================
-         PART 2: LEARN YOUR FRETBOARD (LYF) REFERENCE & CHECKLIST
+         PART 2: LEARN YOUR FRETBOARD (LYF) MAP & CHECKLIST
          ========================================================= */
       const lyfWrap = document.getElementById('lyf-fretboard-wrap');
-      const lyfProgressEl = document.getElementById('lyf-progress-count');
+      const globalProgressEl = document.getElementById('global-progress-badge');
       let lyfSelectedNote = 'ALL';
 
       function renderLyfFretboard() {
@@ -969,16 +1052,13 @@
 
         let svg = `<svg viewBox="0 0 ${width} ${height}" width="100%" style="max-width:840px;display:block;margin:0 auto;">`;
 
-        // Vertical anchor fret highlights (Frets 5, 10, 12)
         for (const af of verticalAnchors) {
           const rx = leftPad + (af - 1) * fretW;
           svg += `<rect x="${rx}" y="${topPad - 8}" width="${fretW}" height="${height - topPad * 2 + 16}" fill="rgba(167,139,250,0.09)" rx="4"/>`;
         }
 
-        // Nut
         svg += `<line x1="${leftPad}" y1="${topPad}" x2="${leftPad}" y2="${height - topPad}" stroke="#e2e8f0" stroke-width="5"/>`;
 
-        // Frets & numbers
         for (let f = 1; f <= fretCount; f++) {
           const x = leftPad + f * fretW;
           svg += `<line x1="${x}" y1="${topPad}" x2="${x}" y2="${height - topPad}" stroke="#475569" stroke-width="2"/>`;
@@ -986,14 +1066,12 @@
           svg += `<text x="${x - fretW / 2}" y="${height - 5}" fill="${isAnchor ? '#c4b5fd' : '#94a3b8'}" font-weight="${isAnchor ? '700' : '400'}" font-size="11" text-anchor="middle">${f}</text>`;
         }
 
-        // Strings
         for (let s = 0; s < 6; s++) {
           const y = topPad + s * stringH;
           const thickness = 1.2 + s * 0.35;
           svg += `<line x1="${leftPad}" y1="${y}" x2="${width - 20}" y2="${y}" stroke="#cbd5e1" stroke-width="${thickness}"/>`;
         }
 
-        // Plot natural notes across frets 0-15
         for (let s = 0; s < 6; s++) {
           for (let f = 0; f <= fretCount; f++) {
             const note = getNoteAt(s, f);
@@ -1028,7 +1106,6 @@
         });
       });
 
-      // Persist LYF module checkboxes in localStorage
       const checkboxes = document.querySelectorAll('#lyf-checklist input[type="checkbox"]');
       function updateLyfChecklist() {
         let doneCount = 0;
@@ -1041,7 +1118,7 @@
             item.classList.remove('done');
           }
         });
-        lyfProgressEl.textContent = `${doneCount} / ${checkboxes.length}`;
+        globalProgressEl.textContent = `Study Progress: ${doneCount} / ${checkboxes.length} Modules`;
       }
 
       checkboxes.forEach(cb => {
