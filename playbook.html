@@ -3,20 +3,38 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shoegaze Guitar Playbook - Complete Interactive Edition</title>
+  <title>Shoegaze Guitar Playbook - Accessible Play-Along Edition</title>
   <style>
     :root {
       --bg: #0b0c14;
       --card-bg: #141726;
-      --card-border: #232840;
+      --card-border: #28304d;
       --accent: #8b5cf6;
-      --accent-glow: rgba(139, 92, 246, 0.4);
+      --accent-glow: rgba(139, 92, 246, 0.45);
       --accent-cyan: #38bdf8;
-      --accent-pink: #ec4899;
+      --accent-pink: #f472b6;
       --accent-green: #10b981;
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
       --fretboard-wood: #1e1b18;
+      --tab-bg: #090b12;
+      --tab-line: #475569;
+      --scale: 1;
+    }
+
+    body.high-contrast {
+      --bg: #000000;
+      --card-bg: #0a0a0a;
+      --card-border: #ffffff;
+      --accent: #a855f7;
+      --accent-cyan: #fde047;
+      --accent-pink: #ff6bcb;
+      --accent-green: #4ade80;
+      --text-main: #ffffff;
+      --text-muted: #f1f5f9;
+      --fretboard-wood: #111111;
+      --tab-bg: #000000;
+      --tab-line: #94a3b8;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -30,36 +48,67 @@
       flex-direction: column;
       align-items: center;
       padding: 20px 16px;
+      font-size: calc(16px * var(--scale));
     }
+    body.high-contrast { background: #000000; }
 
     header {
       width: 100%;
-      max-width: 1320px;
+      max-width: 1380px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 20px;
-      gap: 16px;
+      gap: 14px;
     }
 
     .brand h1 {
-      font-size: 1.8rem;
+      font-size: calc(1.75rem * var(--scale));
       letter-spacing: -0.5px;
       background: linear-gradient(135deg, #a78bfa, #38bdf8, #f472b6);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .brand p { color: var(--text-muted); font-size: 0.9rem; }
+    body.high-contrast .brand h1 {
+      background: none;
+      -webkit-text-fill-color: #fde047;
+    }
+    .brand p { color: var(--text-muted); font-size: 0.92rem; }
 
     .header-actions {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
-    /* Top Nav Tabs */
+    /* Accessibility & View Controls */
+    .a11y-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #111424;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 4px 8px;
+    }
+    .a11y-btn {
+      background: #1e2238;
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .a11y-btn.active {
+      background: var(--accent-cyan);
+      color: #000000;
+      border-color: var(--accent-cyan);
+    }
+
     .view-tabs {
       display: flex;
       background: #111424;
@@ -74,8 +123,8 @@
       color: var(--text-muted);
       padding: 8px 14px;
       border-radius: 6px;
-      font-size: 0.85rem;
-      font-weight: 600;
+      font-size: 0.86rem;
+      font-weight: 700;
       cursor: pointer;
     }
     .view-tab-btn.active {
@@ -83,20 +132,19 @@
       color: white;
     }
 
-    /* Overall Progress Bar Card */
     .progress-card {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
       border-radius: 10px;
-      padding: 10px 16px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
-      gap: 12px;
-      min-width: 240px;
+      gap: 10px;
+      min-width: 210px;
     }
     .progress-bar-wrap {
       flex: 1;
-      height: 8px;
+      height: 10px;
       background: #1e2238;
       border-radius: 5px;
       overflow: hidden;
@@ -108,7 +156,7 @@
       transition: width 0.4s ease;
     }
     .progress-text {
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       font-weight: 700;
       color: var(--text-main);
       min-width: 68px;
@@ -118,20 +166,20 @@
     /* App Layout */
     .app-layout {
       width: 100%;
-      max-width: 1320px;
+      max-width: 1380px;
       display: grid;
-      grid-template-columns: 300px 1fr;
+      grid-template-columns: 310px 1fr;
       gap: 20px;
       align-items: start;
     }
-    @media (max-width: 980px) {
+    @media (max-width: 1024px) {
       .app-layout { grid-template-columns: 1fr; }
     }
 
     /* Sidebar Curriculum */
     .sidebar {
       background: var(--card-bg);
-      border: 1px solid var(--card-border);
+      border: 2px solid var(--card-border);
       border-radius: 12px;
       padding: 16px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
@@ -147,8 +195,8 @@
     }
     .phase-group { margin-bottom: 16px; }
     .phase-title {
-      font-size: 0.76rem;
-      font-weight: 700;
+      font-size: 0.8rem;
+      font-weight: 800;
       color: var(--accent-cyan);
       text-transform: uppercase;
       letter-spacing: 0.5px;
@@ -159,9 +207,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 10px;
+      padding: 10px 12px;
       border-radius: 8px;
-      margin-bottom: 5px;
+      margin-bottom: 6px;
       cursor: pointer;
       border: 1px solid transparent;
       background: #111424;
@@ -169,23 +217,23 @@
     }
     .module-item:hover { border-color: var(--accent); background: #171b30; }
     .module-item.active {
-      border-color: var(--accent-pink);
-      background: rgba(236, 72, 153, 0.12);
+      border: 2px solid var(--accent-pink);
+      background: rgba(236, 72, 153, 0.16);
     }
-    .mod-info { display: flex; flex-direction: column; gap: 2px; padding-right: 8px; }
-    .mod-title { font-size: 0.84rem; font-weight: 600; color: var(--text-main); }
-    .mod-subtitle { font-size: 0.7rem; color: var(--text-muted); }
+    .mod-info { display: flex; flex-direction: column; gap: 3px; padding-right: 8px; }
+    .mod-title { font-size: 0.9rem; font-weight: 700; color: var(--text-main); }
+    .mod-subtitle { font-size: 0.76rem; color: var(--text-muted); }
     .chk-indicator {
-      width: 18px;
-      height: 18px;
-      border-radius: 4px;
-      border: 2px solid #475569;
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      border: 2px solid #94a3b8;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.75rem;
+      font-size: 0.85rem;
       font-weight: bold;
-      color: white;
+      color: #000000;
       flex-shrink: 0;
     }
     .module-item.completed .chk-indicator {
@@ -198,7 +246,7 @@
     .workspace { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
     .card {
       background: var(--card-bg);
-      border: 1px solid var(--card-border);
+      border: 2px solid var(--card-border);
       border-radius: 12px;
       padding: 18px 20px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
@@ -211,36 +259,36 @@
       flex-wrap: wrap;
       gap: 14px;
     }
-    .module-banner h3 { font-size: 1.35rem; color: var(--accent-cyan); margin-bottom: 4px; }
-    .module-guide-text { color: var(--text-muted); font-size: 0.9rem; line-height: 1.45; max-width: 680px; }
+    .module-banner h3 { font-size: 1.4rem; color: var(--accent-cyan); margin-bottom: 6px; }
+    .module-guide-text { color: var(--text-muted); font-size: 0.95rem; line-height: 1.5; max-width: 720px; }
 
     .mark-complete-btn {
-      padding: 9px 14px;
+      padding: 10px 16px;
       border-radius: 8px;
-      border: 1px solid #334155;
+      border: 2px solid #64748b;
       background: #1e2238;
       color: var(--text-main);
-      font-size: 0.85rem;
-      font-weight: 600;
+      font-size: 0.9rem;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 8px;
     }
     .mark-complete-btn.is-complete {
-      background: rgba(16, 185, 129, 0.18);
+      background: rgba(16, 185, 129, 0.22);
       border-color: var(--accent-green);
       color: var(--accent-green);
     }
 
     .criteria-box {
       margin-top: 12px;
-      padding: 10px 14px;
+      padding: 12px 14px;
       border-radius: 8px;
-      background: #0f121e;
-      border-left: 3px solid var(--accent);
-      font-size: 0.84rem;
-      color: #cbd5e1;
+      background: var(--tab-bg);
+      border-left: 4px solid var(--accent-cyan);
+      font-size: 0.9rem;
+      color: var(--text-main);
     }
 
     /* Controls Bar */
@@ -253,47 +301,47 @@
     }
     .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
     label.section-label {
-      font-size: 0.78rem;
-      color: var(--text-muted);
+      font-size: 0.84rem;
+      color: var(--accent-cyan);
       text-transform: uppercase;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: 0.6px;
       display: block;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     input[type="range"], button.ctrl-btn {
       background: #1e2238;
-      border: 1px solid var(--card-border);
+      border: 2px solid var(--card-border);
       color: var(--text-main);
-      padding: 8px 14px;
-      border-radius: 7px;
-      font-size: 0.88rem;
-      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
       cursor: pointer;
       transition: all 0.2s ease;
     }
-    button.ctrl-btn:hover { border-color: var(--accent); }
+    button.ctrl-btn:hover { border-color: var(--accent-cyan); }
     button.ctrl-btn.primary {
       background: var(--accent);
-      border: none;
+      border-color: var(--accent);
+      color: #ffffff;
       box-shadow: 0 0 12px var(--accent-glow);
     }
-    button.ctrl-btn.primary:hover { background: #7c3aed; }
     button.ctrl-btn.playing {
       background: var(--accent-green);
       border-color: var(--accent-green);
-      box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);
+      color: #000000;
     }
 
     /* Chord Shape Cards Grid (Vertical SVG Diagrams) */
     .chord-shapes-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(calc(132px * var(--scale)), 1fr));
       gap: 12px;
     }
     .chord-box-card {
-      background: #0f121e;
-      border: 1px solid var(--card-border);
+      background: var(--tab-bg);
+      border: 2px solid var(--card-border);
       border-radius: 10px;
       padding: 10px 8px;
       display: flex;
@@ -303,17 +351,17 @@
       transition: all 0.2s ease;
     }
     .chord-box-card:hover {
-      border-color: var(--accent);
+      border-color: var(--accent-cyan);
       transform: translateY(-2px);
     }
     .chord-box-card.active {
       border-color: var(--accent-cyan);
-      background: rgba(56, 189, 248, 0.12);
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.25);
+      background: rgba(56, 189, 248, 0.16);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.3);
     }
     .chord-box-name {
-      font-weight: 700;
-      font-size: 0.92rem;
+      font-weight: 800;
+      font-size: 1rem;
       color: var(--text-main);
       margin-bottom: 4px;
       text-align: center;
@@ -321,22 +369,23 @@
     .chord-box-card.active .chord-box-name { color: var(--accent-cyan); }
     .chord-box-fret-str {
       font-family: monospace;
-      font-size: 0.72rem;
+      font-size: 0.82rem;
+      font-weight: 700;
       color: var(--text-muted);
       margin-top: 4px;
     }
 
-    /* Play-Along Tablature Staff */
+    /* Play-Along Tablature Staff (High Readability) */
     .tab-scroll-wrap {
       overflow-x: auto;
-      padding-bottom: 8px;
+      padding-bottom: 10px;
     }
     .tab-grid {
       display: grid;
-      background: #0f121e;
-      border: 1px solid var(--card-border);
+      background: var(--tab-bg);
+      border: 2px solid var(--card-border);
       border-radius: 8px;
-      padding: 14px 10px;
+      padding: 16px 12px;
       font-family: "Courier New", Courier, monospace;
       width: max-content;
       min-width: 100%;
@@ -344,10 +393,10 @@
     .tab-chord-label {
       text-align: center;
       font-family: -apple-system, sans-serif;
-      font-weight: 700;
-      font-size: 0.8rem;
+      font-weight: 800;
+      font-size: 0.88rem;
       color: var(--accent-cyan);
-      height: 24px;
+      height: 26px;
       white-space: nowrap;
       padding: 0 4px;
     }
@@ -355,32 +404,33 @@
       text-align: center;
       font-family: Georgia, serif;
       font-style: italic;
-      font-size: 0.78rem;
+      font-weight: 700;
+      font-size: 0.84rem;
       color: var(--accent-pink);
-      height: 20px;
+      height: 22px;
     }
     .string-name {
-      font-weight: bold;
-      color: var(--text-muted);
+      font-weight: 800;
+      color: var(--accent-cyan);
       display: flex;
       align-items: center;
       justify-content: center;
-      height: 26px;
-      border-right: 2px solid #475569;
-      font-size: 0.85rem;
+      height: calc(30px * var(--scale));
+      border-right: 3px solid #64748b;
+      font-size: 0.95rem;
       position: sticky;
       left: 0;
-      background: #0f121e;
+      background: var(--tab-bg);
       z-index: 5;
     }
     .tab-cell {
-      height: 26px;
+      height: calc(30px * var(--scale));
       display: flex;
       align-items: center;
       justify-content: center;
       position: relative;
-      font-size: 0.9rem;
-      font-weight: bold;
+      font-size: calc(1rem * var(--scale));
+      font-weight: 800;
       color: var(--text-main);
       cursor: pointer;
     }
@@ -388,105 +438,112 @@
       content: "";
       position: absolute;
       left: 0; right: 0; top: 50%;
-      height: 1px;
-      background: #334155;
+      height: 1.5px;
+      background: var(--tab-line);
       z-index: 1;
     }
-    .tab-cell.bar-line { border-right: 2px solid #64748b; }
+    .tab-cell.bar-line { border-right: 3px solid #94a3b8; }
     .fret-pill {
-      background: #0f121e;
-      padding: 0 3px;
+      background: var(--tab-bg);
+      padding: 1px 4px;
       z-index: 2;
-      border-radius: 3px;
+      border-radius: 4px;
     }
     .fret-pill.slide { color: var(--accent-pink); }
-    .fret-pill.tie { color: var(--text-muted); font-weight: normal; }
-    .tab-cell.active-col { background: rgba(56, 189, 248, 0.22); }
+    .fret-pill.tie { color: var(--text-muted); font-weight: 600; }
+    .tab-cell.active-col {
+      background: rgba(56, 189, 248, 0.28);
+      outline: 2px solid var(--accent-cyan);
+      z-index: 3;
+    }
     .tab-cell.active-col .fret-pill {
-      color: #38bdf8;
-      background: transparent;
-      text-shadow: 0 0 8px rgba(56, 189, 248, 0.9);
+      color: #ffffff;
+      background: #0284c7;
+    }
+    body.high-contrast .tab-cell.active-col .fret-pill {
+      color: #000000;
+      background: #fde047;
     }
     .rhythm-cell {
       text-align: center;
       padding-top: 8px;
-      font-size: 0.8rem;
+      font-size: 0.9rem;
+      font-weight: 700;
       color: var(--text-muted);
     }
-    .rhythm-cell.active-col { color: var(--accent-cyan); font-weight: bold; }
+    .rhythm-cell.active-col { color: var(--accent-cyan); font-weight: 900; }
 
     /* Horizontal Fretboard Visualizer */
     .fretboard-wrap { overflow-x: auto; padding: 10px 0; }
     .fretboard {
       position: relative;
-      width: 920px;
-      height: 170px;
+      width: 960px;
+      height: 185px;
       background: var(--fretboard-wood);
       border-radius: 6px;
-      border-top: 3px solid #332d27;
-      border-bottom: 3px solid #332d27;
-      box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+      border-top: 3px solid #475569;
+      border-bottom: 3px solid #475569;
       user-select: none;
       margin: 0 auto;
     }
     .nut {
       position: absolute; left: 48px; top: 0; bottom: 0; width: 10px;
-      background: #e2e8f0; box-shadow: 2px 0 6px rgba(0,0,0,0.6); z-index: 3;
+      background: #f8fafc; z-index: 3;
     }
     .fret-wire {
       position: absolute; top: 0; bottom: 0; width: 3px;
-      background: linear-gradient(90deg, #94a3b8, #475569); z-index: 2;
+      background: #94a3b8; z-index: 2;
     }
     .fret-num {
-      position: absolute; bottom: -20px; transform: translateX(-50%);
-      font-size: 0.72rem; color: var(--text-muted);
+      position: absolute; bottom: -22px; transform: translateX(-50%);
+      font-size: 0.8rem; font-weight: 700; color: var(--text-muted);
     }
     .fret-marker {
-      position: absolute; width: 11px; height: 11px;
-      background: rgba(255, 255, 255, 0.2); border-radius: 50%;
+      position: absolute; width: 12px; height: 12px;
+      background: rgba(255, 255, 255, 0.28); border-radius: 50%;
       top: 50%; transform: translate(-50%, -50%); pointer-events: none;
     }
     .string-line {
       position: absolute; left: 0; right: 0;
-      background: linear-gradient(180deg, #cbd5e1, #64748b); z-index: 4; pointer-events: none;
+      background: #cbd5e1; z-index: 4; pointer-events: none;
     }
     .string-status {
-      position: absolute; left: 12px; width: 24px; height: 24px;
+      position: absolute; left: 12px; width: 26px; height: 26px;
       display: flex; align-items: center; justify-content: center;
-      font-size: 0.8rem; font-weight: 700; transform: translateY(-50%); z-index: 5;
+      font-size: 0.9rem; font-weight: 800; transform: translateY(-50%); z-index: 5;
     }
-    .string-status.open { color: #10b981; }
-    .string-status.mute { color: #ef4444; }
+    .string-status.open { color: #4ade80; }
+    .string-status.mute { color: #f87171; }
     .fret-note {
-      position: absolute; width: 22px; height: 22px;
+      position: absolute; width: 26px; height: 26px;
       background: var(--accent-pink); border-radius: 50%;
       transform: translate(-50%, -50%);
       display: flex; align-items: center; justify-content: center;
-      font-size: 0.72rem; font-weight: bold; color: white; z-index: 6;
-      box-shadow: 0 0 10px rgba(236, 72, 153, 0.8);
+      font-size: 0.82rem; font-weight: 800; color: #000000; z-index: 6;
+      border: 2px solid #ffffff;
       transition: all 0.2s ease;
     }
     .fret-note.ringing {
-      transform: translate(-50%, -50%) scale(1.28);
-      background: #38bdf8;
-      box-shadow: 0 0 16px #38bdf8;
+      transform: translate(-50%, -50%) scale(1.3);
+      background: var(--accent-cyan);
+      color: #000000;
     }
 
     /* Reference Guide View */
     .ref-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
       gap: 16px;
       margin-top: 12px;
     }
     .ref-item {
-      background: #0f121e;
+      background: var(--tab-bg);
       border: 1px solid var(--card-border);
       border-radius: 10px;
       padding: 16px;
     }
-    .ref-item h4 { color: var(--accent-cyan); margin-bottom: 8px; font-size: 1rem; }
-    .ref-item p, .ref-item li { color: var(--text-muted); font-size: 0.88rem; line-height: 1.5; }
+    .ref-item h4 { color: var(--accent-cyan); margin-bottom: 8px; font-size: 1.05rem; }
+    .ref-item p, .ref-item li { color: var(--text-muted); font-size: 0.92rem; line-height: 1.55; }
     .ref-item ul { padding-left: 18px; margin-top: 6px; }
     .hidden { display: none !important; }
   </style>
@@ -496,13 +553,21 @@
   <header>
     <div class="brand">
       <h1>Shoegaze Guitar Playbook</h1>
-      <p>Complete Measure-by-Measure Tabs, Arpeggio Patterns &amp; Chord Shapes</p>
+      <p>Large-Print Accessible Tabs, Chord Diagrams &amp; Audio Play-Along</p>
     </div>
 
     <div class="header-actions">
+      <!-- Accessibility Controls -->
+      <div class="a11y-bar" title="Display & Vision Accessibility">
+        <button class="a11y-btn" id="contrast-btn">🌗 High Contrast</button>
+        <button class="a11y-btn active" data-zoom="1">100%</button>
+        <button class="a11y-btn" data-zoom="1.2">120%</button>
+        <button class="a11y-btn" data-zoom="1.4">140%</button>
+      </div>
+
       <div class="view-tabs">
-        <button class="view-tab-btn active" id="tab-academy-btn">🎸 Interactive Playbook</button>
-        <button class="view-tab-btn" id="tab-reference-btn">📖 Tab &amp; Chord Reference</button>
+        <button class="view-tab-btn active" id="tab-academy-btn">🎸 Playbook</button>
+        <button class="view-tab-btn" id="tab-reference-btn">📖 Notation Legend</button>
       </div>
 
       <div class="progress-card">
@@ -517,7 +582,7 @@
   <!-- VIEW 1: INTERACTIVE ACADEMY -->
   <div class="app-layout" id="academy-view">
     <aside class="sidebar">
-      <h2>Playbook Curriculum</h2>
+      <h2>Playbook Modules</h2>
       <div id="curriculum-list"></div>
     </aside>
 
@@ -526,7 +591,7 @@
       <div class="card">
         <div class="module-banner">
           <div>
-            <h3 id="mod-display-title">Step 1–2: Moveable C-Shape &amp; Slides</h3>
+            <h3 id="mod-display-title">Step 1: Moveable C-Shape</h3>
             <p class="module-guide-text" id="mod-display-guide"></p>
           </div>
           <button class="mark-complete-btn" id="mark-complete-btn">
@@ -546,41 +611,41 @@
           <button id="loop-btn" class="ctrl-btn">🔁 Loop: ON</button>
         </div>
         <div class="control-group">
-          <label for="tempo-range" style="font-size:0.8rem; color:var(--text-muted); font-weight:700;">
-            TEMPO: <span id="bpm-val" style="color:white;">95</span> BPM
+          <label for="tempo-range" style="font-size:0.85rem; color:var(--text-muted); font-weight:800;">
+            TEMPO: <span id="bpm-val" style="color:var(--accent-cyan);">85</span> BPM
           </label>
-          <input type="range" id="tempo-range" min="55" max="145" value="95" />
+          <input type="range" id="tempo-range" min="45" max="140" value="85" />
           <button id="next-mod-btn" class="ctrl-btn">Next →</button>
+        </div>
+      </div>
+
+      <!-- Play-Along Tablature Staff (Placed right under controls for easy reading) -->
+      <div class="card">
+        <label class="section-label">Full Measure-by-Measure Tablature (Click Any Beat Column to Jump)</label>
+        <div class="tab-scroll-wrap" id="tab-scroll-wrap">
+          <div class="tab-grid" id="tab-grid"></div>
+        </div>
+        <div style="margin-top:10px; font-size:0.84rem; color:var(--text-muted); display:flex; flex-wrap:wrap; gap:18px;">
+          <span><strong style="color:var(--accent-pink);">/</strong> = Slide without lifting fingers (<em>sl.</em>)</span>
+          <span><strong style="color:var(--text-main);">( )</strong> = Tied note (let ring across bar line)</span>
+          <span><strong style="color:var(--accent-cyan);">↓ / ↑</strong> = Down / Up strum (or single-note arpeggio pick)</span>
         </div>
       </div>
 
       <!-- Chord Shapes (Vertical SVG Diagrams) -->
       <div class="card">
-        <label class="section-label">Chord Shapes in This Module (Click Any Diagram to Hear &amp; Inspect)</label>
+        <label class="section-label">Chord Diagrams in This Module (Click Any Diagram to Hear &amp; Inspect)</label>
         <div class="chord-shapes-grid" id="chord-shapes-grid"></div>
-      </div>
-
-      <!-- Play-Along Tablature Staff -->
-      <div class="card">
-        <label class="section-label">Full Play-Along Tablature (Scroll Horizontally • Click Any Beat Column to Jump)</label>
-        <div class="tab-scroll-wrap" id="tab-scroll-wrap">
-          <div class="tab-grid" id="tab-grid"></div>
-        </div>
-        <div style="margin-top:10px; font-size:0.8rem; color:var(--text-muted); display:flex; flex-wrap:wrap; gap:16px;">
-          <span><strong style="color:var(--accent-pink);">/</strong> = Slide without lifting fingers (<em>sl.</em>)</span>
-          <span><strong style="color:var(--text-main);">( )</strong> = Tied note (let ring across bar line)</span>
-          <span><strong style="color:var(--accent-cyan);">↓ / ↑</strong> = Strum direction (or single-note arpeggio pick)</span>
-        </div>
       </div>
 
       <!-- Full Neck Fretboard View -->
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
           <div>
-            <span style="font-weight:700; color:var(--accent-cyan); font-size:1.1rem;" id="display-name">C</span>
-            <span style="color:var(--text-muted); font-size:0.86rem; margin-left:10px;" id="display-desc"></span>
+            <span style="font-weight:800; color:var(--accent-cyan); font-size:1.15rem;" id="display-name">C</span>
+            <span style="color:var(--text-muted); font-size:0.9rem; margin-left:10px;" id="display-desc"></span>
           </div>
-          <span style="font-family:monospace; background:#0f121e; padding:4px 10px; border-radius:4px; border:1px solid var(--card-border);" id="display-tab">x 3 2 0 1 0</span>
+          <span style="font-family:monospace; font-size:1rem; font-weight:700; background:var(--tab-bg); padding:4px 12px; border-radius:4px; border:1px solid var(--card-border);" id="display-tab">x 3 2 0 1 0</span>
         </div>
         <div class="fretboard-wrap">
           <div class="fretboard" id="fretboard"></div>
@@ -590,11 +655,11 @@
   </div>
 
   <!-- VIEW 2: TAB & CHORD REFERENCE GUIDE (From Playbook Legend) -->
-  <div class="workspace hidden" id="reference-view" style="width:100%; max-width:1320px;">
+  <div class="workspace hidden" id="reference-view" style="width:100%; max-width:1380px;">
     <div class="card">
-      <h3 style="color:var(--accent-cyan); font-size:1.4rem; margin-bottom:6px;">Guitar Notation &amp; Chord Diagram Legend</h3>
-      <p style="color:var(--text-muted); font-size:0.92rem;">
-        Reference guide adapted directly from the Shoegaze Guitar Playbook covering chord boxes, tablature, and rhythm markings.
+      <h3 style="color:var(--accent-cyan); font-size:1.45rem; margin-bottom:6px;">Guitar Notation &amp; Chord Diagram Legend</h3>
+      <p style="color:var(--text-muted); font-size:0.95rem;">
+        Reference guide from the Shoegaze Guitar Playbook covering chord boxes, tablature, and rhythm markings.
       </p>
 
       <div class="ref-grid">
@@ -603,7 +668,7 @@
           <ul>
             <li><strong>Vertical Lines:</strong> Represent the 6 guitar strings from Low E (left) to High E (right).</li>
             <li><strong>Horizontal Lines:</strong> Represent the frets. A thick top bar indicates the guitar nut (open position).</li>
-            <li><strong>Fret Number on Left:</strong> When a chord starts higher up the neck (e.g., <code>8fr</code>), the number on the left tells you the starting fret.</li>
+            <li><strong>Fret Number on Left:</strong> When a chord starts higher up the neck (e.g., <code>8</code>), the number on the left tells you the starting fret.</li>
             <li><strong>O &amp; X Above Strings:</strong> <code>○</code> means play the string open (let it ring as a drone); <code>×</code> means mute or do not play that string.</li>
             <li><strong>Curved Arc (Barre):</strong> Flatten your index finger across multiple strings simultaneously.</li>
           </ul>
@@ -631,7 +696,6 @@
       </div>
     </div>
 
-    <!-- All-in-One Master Chord Shape Reference Library -->
     <div class="card">
       <label class="section-label">Master Chord Shape Reference (All Playbook Voicings — Click to Audition)</label>
       <div class="chord-shapes-grid" id="master-chord-reference"></div>
@@ -706,7 +770,7 @@
           const freq = freqs[sIdx];
           if (!freq) return;
 
-          const delay = strumCount * 0.024;
+          const delay = strumCount * 0.022;
           strumCount++;
 
           const osc = this.ctx.createOscillator();
@@ -762,43 +826,43 @@
       const maxFret = frettedNums.length ? Math.max(...frettedNums) : 4;
       const startFret = maxFret <= 4 ? 1 : minFret;
 
-      const width = 96;
-      const height = 104;
-      const leftPad = 20;
-      const topPad = 18;
-      const stringGap = 13;
-      const fretGap = 18;
+      const width = 104;
+      const height = 112;
+      const leftPad = 22;
+      const topPad = 20;
+      const stringGap = 14;
+      const fretGap = 19;
       const numFrets = 4;
 
       let svg = `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">`;
 
       if (startFret > 1) {
-        svg += `<text x="12" y="${topPad + 13}" fill="#38bdf8" font-size="10" font-family="sans-serif" font-weight="bold" text-anchor="end">${startFret}</text>`;
+        svg += `<text x="14" y="${topPad + 14}" fill="#38bdf8" font-size="11" font-family="sans-serif" font-weight="bold" text-anchor="end">${startFret}</text>`;
       }
 
-      const nutHeight = startFret === 1 ? 3.5 : 1.2;
-      const nutColor = startFret === 1 ? "#e2e8f0" : "#64748b";
+      const nutHeight = startFret === 1 ? 4 : 1.5;
+      const nutColor = startFret === 1 ? "#f8fafc" : "#64748b";
       svg += `<rect x="${leftPad}" y="${topPad}" width="${stringGap * 5}" height="${nutHeight}" fill="${nutColor}" />`;
 
       for (let f = 1; f <= numFrets; f++) {
         const y = topPad + f * fretGap;
-        svg += `<line x1="${leftPad}" y1="${y}" x2="${leftPad + stringGap * 5}" y2="${y}" stroke="#475569" stroke-width="1.2" />`;
+        svg += `<line x1="${leftPad}" y1="${y}" x2="${leftPad + stringGap * 5}" y2="${y}" stroke="#64748b" stroke-width="1.3" />`;
       }
 
       for (let s = 0; s < 6; s++) {
         const x = leftPad + s * stringGap;
-        svg += `<line x1="${x}" y1="${topPad}" x2="${x}" y2="${topPad + fretGap * numFrets}" stroke="#64748b" stroke-width="1.2" />`;
+        svg += `<line x1="${x}" y1="${topPad}" x2="${x}" y2="${topPad + fretGap * numFrets}" stroke="#94a3b8" stroke-width="1.3" />`;
 
         const val = frets[s];
         if (val === -1) {
-          svg += `<text x="${x}" y="12" fill="#ef4444" font-size="10" font-family="sans-serif" font-weight="bold" text-anchor="middle">×</text>`;
+          svg += `<text x="${x}" y="13" fill="#f87171" font-size="11" font-family="sans-serif" font-weight="bold" text-anchor="middle">×</text>`;
         } else if (val === 0) {
-          svg += `<circle cx="${x}" cy="8.5" r="3.2" fill="none" stroke="#10b981" stroke-width="1.4" />`;
+          svg += `<circle cx="${x}" cy="9" r="3.5" fill="none" stroke="#4ade80" stroke-width="1.6" />`;
         } else {
           const relFret = val - startFret + 1;
           if (relFret >= 1 && relFret <= numFrets) {
             const cy = topPad + (relFret - 0.5) * fretGap;
-            svg += `<circle cx="${x}" cy="${cy}" r="4.8" fill="#ec4899" />`;
+            svg += `<circle cx="${x}" cy="${cy}" r="5.2" fill="#f472b6" />`;
           }
         }
       }
@@ -808,158 +872,303 @@
     }
 
     /* ==========================================================================
-       3. COMPLETE PLAYBOOK CURRICULUM (EXACT PDF TABS, ARPEGGIOS & CHORD BOXES)
-       Note: Each tab step can use either `chordIdx` (full chord) or `frets` (custom
-       single-note arpeggio/melody pick) so every measure matches the PDF!
+       3. FULL PLAYBOOK CURRICULUM (COMPLETE MEASURE-BY-MEASURE PDF TABS)
        ========================================================================== */
     const CURRICULUM = [
-      // PHASE I: STEP 1-2
+      // PHASE I: STEP 1-2 (Full 6-Measure Progression + 8th-note Strumming Rhythm)
       {
         id: "phase1_slide",
         phase: "Phase I: Moveable Basics",
         step: "Step 1–2",
-        title: "Moveable C-Shape & Slides",
-        guide: "Slide your standard open C shape up the neck while keeping the open G string ringing. Notice the slide (sl.) into G(no5) and the tie across the bar line.",
-        criteria: "Keep constant 8th-note down-up motion in your strumming hand with zero gap between chord shifts.",
+        title: "Moveable C-Shape (Full 6-Measure TAB)",
+        guide: "Full 6-measure progression from Phase I Step 1–2: C (M1) → Dadd11 (M2) → slide into G(no5) (M3) → Dadd11 (M4) → C (M5–6 tied) using constant 8th-note down-up strumming.",
+        criteria: "Keep constant 8th-note down-up motion (↓ ↑) with zero separation between chord shifts.",
         chords: [
-          { name: "C", frets: [-1, 3, 2, 0, 1, 0], desc: "Standard open C shape. Open G & high E ring." },
-          { name: "Dadd11", frets: [-1, 5, 4, 0, 3, 0], desc: "Slide open C up 2 frets for instant shoegaze color." },
-          { name: "G(no5)", frets: [-1, 10, 9, 0, 8, 0], desc: "Slide C shape up to 10th fret with open G drone." },
-          { name: "C/G", frets: [3, 3, 2, 0, 1, 0], desc: "Thicker bass variation with 6th string fretted." },
-          { name: "Dadd11/A", frets: [5, 5, 4, 0, 3, 0], desc: "Beefier Dadd11 with low A bass note." }
+          { name: "C", frets: [-1, 3, 2, 0, 1, 0], desc: "Standard open C shape (x-3-2-0-1-0)." },
+          { name: "Dadd11", frets: [-1, 5, 4, 0, 3, 0], desc: "Slide open C up 2 frets (x-5-4-0-3-0)." },
+          { name: "G(no5)", frets: [-1, 10, 9, 0, 8, 0], desc: "Slide C shape up to 10th fret (x-10-9-0-8-0)." },
+          { name: "C/G", frets: [3, 3, 2, 0, 1, 0], desc: "Thicker bass variation (3-3-2-0-1-0)." },
+          { name: "Dadd11/A", frets: [5, 5, 4, 0, 3, 0], desc: "Beefier Dadd11 with low A bass (5-5-4-0-3-0)." }
         ],
         tab: [
-          // Measure 1: C -> Dadd11 -> sl. G(no5)
+          // M1: C (8 eighth-notes)
           { chord: "C",      tech: "",    strum: "↓", type: "strum", chordIdx: 0 },
           { chord: "",       tech: "",    strum: "↑", type: "strum", chordIdx: 0 },
           { chord: "",       tech: "",    strum: "↓", type: "strum", chordIdx: 0 },
           { chord: "",       tech: "",    strum: "↑", type: "strum", chordIdx: 0 },
+          { chord: "",       tech: "",    strum: "↓", type: "strum", chordIdx: 0 },
+          { chord: "",       tech: "",    strum: "↑", type: "strum", chordIdx: 0 },
+          { chord: "",       tech: "",    strum: "↓", type: "strum", chordIdx: 0 },
+          { chord: "",       tech: "",    strum: "↑", type: "strum", chordIdx: 0, barEnd: true },
+          // M2: Dadd11 (7 eighths) + slide into G(no5)
           { chord: "Dadd11", tech: "",    strum: "↓", type: "strum", chordIdx: 1 },
+          { chord: "",       tech: "",    strum: "↑", type: "strum", chordIdx: 1 },
+          { chord: "",       tech: "",    strum: "↓", type: "strum", chordIdx: 1 },
+          { chord: "",       tech: "",    strum: "↑", type: "strum", chordIdx: 1 },
+          { chord: "",       tech: "",    strum: "↓", type: "strum", chordIdx: 1 },
           { chord: "",       tech: "",    strum: "↑", type: "strum", chordIdx: 1 },
           { chord: "",       tech: "sl.", strum: "→", type: "slide", targetIdx: 2 },
           { chord: "G(no5)", tech: "",    strum: "↓", type: "land",  chordIdx: 2, barEnd: true },
-          // Measure 2: Tied G(no5), then 8th-note strumming -> Dadd11 -> C
+          // M3: G(no5) tied across bar line + 7 eighths
           { chord: "",       tech: "tie", strum: "~", type: "tie",   chordIdx: 2 },
           { chord: "",       tech: "",    strum: "↑", type: "strum", chordIdx: 2 },
           { chord: "",       tech: "",    strum: "↓", type: "strum", chordIdx: 2 },
           { chord: "",       tech: "",    strum: "↑", type: "strum", chordIdx: 2 },
+          { chord: "",       tech: "",    strum: "↓", type: "strum", chordIdx: 2 },
+          { chord: "",       tech: "",    strum: "↑", type: "strum", chordIdx: 2 },
+          { chord: "",       tech: "",    strum: "↓", type: "strum", chordIdx: 2 },
+          { chord: "",       tech: "",    strum: "↑", type: "strum", chordIdx: 2, barEnd: true },
+          // M4: Dadd11 (8 eighth-notes)
           { chord: "Dadd11", tech: "",    strum: "↓", type: "strum", chordIdx: 1 },
           { chord: "",       tech: "",    strum: "↑", type: "strum", chordIdx: 1 },
+          { chord: "",       tech: "",    strum: "↓", type: "strum", chordIdx: 1 },
+          { chord: "",       tech: "",    strum: "↑", type: "strum", chordIdx: 1 },
+          { chord: "",       tech: "",    strum: "↓", type: "strum", chordIdx: 1 },
+          { chord: "",       tech: "",    strum: "↑", type: "strum", chordIdx: 1 },
+          { chord: "",       tech: "",    strum: "↓", type: "strum", chordIdx: 1 },
+          { chord: "",       tech: "",    strum: "↑", type: "strum", chordIdx: 1, barEnd: true },
+          // M5-M6: C strummed then held/tied
           { chord: "C",      tech: "",    strum: "↓", type: "strum", chordIdx: 0 },
+          { chord: "",       tech: "",    strum: "↑", type: "strum", chordIdx: 0 },
+          { chord: "",       tech: "",    strum: "↓", type: "strum", chordIdx: 0 },
+          { chord: "",       tech: "",    strum: "↑", type: "strum", chordIdx: 0, barEnd: true },
+          { chord: "",       tech: "tie", strum: "~", type: "tie",   chordIdx: 0 },
+          { chord: "",       tech: "tie", strum: "~", type: "tie",   chordIdx: 0 },
+          { chord: "",       tech: "tie", strum: "~", type: "tie",   chordIdx: 0 },
           { chord: "",       tech: "tie", strum: "~", type: "tie",   chordIdx: 0, barEnd: true }
         ]
       },
-      // PHASE I: STEP 2
+
+      // PHASE I: STEP 2 (Exact 9-Measure TAB from your screenshot)
       {
         id: "phase1_sus2_subs",
         phase: "Phase I: Moveable Basics",
         step: "Step 2",
-        title: "Gsus2 & Minor Key Substitutions",
-        guide: "Start on open Gsus2 (muting the A and high E strings for clarity), then slide up to Bbadd9 (5th/6th fret), Csus2 (7th/8th fret), and Ebmaj7sus2 (10th/11th fret).",
-        criteria: "Mute the 5th (A) and 1st (high E) strings cleanly while letting the open 3rd (G) string ring out.",
+        title: "Gsus2 & Minor Substitutions (Full 9-Measure TAB)",
+        guide: "Exact 9-measure TAB: Gsus2 shifts on the 8th-note upbeat into Bbadd9 (tied across the bar), repeats, moves up to Csus2 → Ebmaj7sus2, and slides 10→12 into G5/D.",
+        criteria: "Mute the 5th (A) and 1st (high E) strings cleanly while catching the upbeat chord changes before the bar lines.",
         chords: [
-          { name: "Gsus2", frets: [3, -1, 0, 2, 3, -1], desc: "Open position Gsus2 substituting for open G." },
-          { name: "Bbadd9", frets: [6, -1, 0, 5, 6, -1], desc: "Slide up to 5th/6th fret for Bb minor companion." },
-          { name: "Csus2", frets: [8, -1, 0, 7, 8, -1], desc: "Slide shape up to 7th/8th fret (Csus2)." },
-          { name: "Ebmaj7sus2", frets: [11, -1, 0, 10, 11, -1], desc: "Slide up to 10th/11th fret for ethereal minor release." }
+          { name: "Gsus2", frets: [3, -1, 0, 2, 3, -1], desc: "Open Gsus2 (3-x-0-2-3-x)." },
+          { name: "Bbadd9", frets: [6, -1, 0, 5, 6, -1], desc: "5th/6th fret Bbadd9 (6-x-0-5-6-x)." },
+          { name: "Csus2", frets: [8, -1, 0, 7, 8, -1], desc: "7th/8th fret Csus2 (8-x-0-7-8-x)." },
+          { name: "Ebmaj7sus2", frets: [11, -1, 0, 10, 11, -1], desc: "10th/11th fret Ebmaj7sus2 (11-x-0-10-11-x)." },
+          { name: "G5/D", frets: [10, 10, 12, 12, -1, -1], desc: "Measure 9 whole-note resolution (10-10-12-12-x-x)." }
         ],
         tab: [
-          { chord: "Gsus2",      tech: "",    strum: "↓", type: "strum", chordIdx: 0 },
-          { chord: "",           tech: "",    strum: "↑", type: "strum", chordIdx: 0 },
-          { chord: "",           tech: "",    strum: "↓", type: "strum", chordIdx: 0 },
-          { chord: "",           tech: "",    strum: "↑", type: "strum", chordIdx: 0 },
-          { chord: "Bbadd9",     tech: "",    strum: "↓", type: "strum", chordIdx: 1 },
-          { chord: "",           tech: "",    strum: "↑", type: "strum", chordIdx: 1 },
-          { chord: "",           tech: "sl.", strum: "→", type: "slide", targetIdx: 2 },
-          { chord: "Csus2",      tech: "",    strum: "↓", type: "land",  chordIdx: 2, barEnd: true },
-          { chord: "",           tech: "tie", strum: "~", type: "tie",   chordIdx: 2 },
-          { chord: "",           tech: "",    strum: "↑", type: "strum", chordIdx: 2 },
-          { chord: "Ebmaj7sus2", tech: "",    strum: "↓", type: "strum", chordIdx: 3 },
-          { chord: "",           tech: "",    strum: "↑", type: "strum", chordIdx: 3 },
+          // Measure 1
+          { chord: "Gsus2",  tech: "",    strum: "↓", type: "strum", chordIdx: 0 },
+          { chord: "",       tech: "",    strum: "↑", type: "strum", chordIdx: 0 },
+          { chord: "",       tech: "",    strum: "↓", type: "strum", chordIdx: 0 },
+          { chord: "",       tech: "",    strum: "↑", type: "strum", chordIdx: 0 },
+          { chord: "",       tech: "",    strum: "↓", type: "strum", chordIdx: 0 },
+          { chord: "",       tech: "",    strum: "↑", type: "strum", chordIdx: 0 },
+          { chord: "",       tech: "",    strum: "↓", type: "strum", chordIdx: 0 },
+          { chord: "Bbadd9", tech: "",    strum: "↑", type: "strum", chordIdx: 1, barEnd: true },
+          // Measure 2
+          { chord: "",       tech: "tie", strum: "~", type: "tie",   chordIdx: 1 },
+          { chord: "",       tech: "",    strum: "↑", type: "strum", chordIdx: 1 },
+          { chord: "",       tech: "",    strum: "↓", type: "strum", chordIdx: 1 },
+          { chord: "",       tech: "",    strum: "↑", type: "strum", chordIdx: 1 },
+          { chord: "",       tech: "",    strum: "↓", type: "strum", chordIdx: 1 },
+          { chord: "",       tech: "",    strum: "↑", type: "strum", chordIdx: 1 },
+          { chord: "",       tech: "",    strum: "↓", type: "strum", chordIdx: 1 },
+          { chord: "",       tech: "",    strum: "↑", type: "strum", chordIdx: 1, barEnd: true },
+          // Measure 3
+          { chord: "Gsus2",  tech: "",    strum: "↓", type: "strum", chordIdx: 0 },
+          { chord: "",       tech: "",    strum: "↑", type: "strum", chordIdx: 0 },
+          { chord: "",       tech: "",    strum: "↓", type: "strum", chordIdx: 0 },
+          { chord: "",       tech: "",    strum: "↑", type: "strum", chordIdx: 0 },
+          { chord: "",       tech: "",    strum: "↓", type: "strum", chordIdx: 0 },
+          { chord: "",       tech: "",    strum: "↑", type: "strum", chordIdx: 0 },
+          { chord: "",       tech: "",    strum: "↓", type: "strum", chordIdx: 0 },
+          { chord: "Bbadd9", tech: "",    strum: "↑", type: "strum", chordIdx: 1, barEnd: true },
+          // Measure 4
+          { chord: "",       tech: "tie", strum: "~", type: "tie",   chordIdx: 1 },
+          { chord: "",       tech: "",    strum: "↑", type: "strum", chordIdx: 1 },
+          { chord: "",       tech: "",    strum: "↓", type: "strum", chordIdx: 1 },
+          { chord: "",       tech: "",    strum: "↑", type: "strum", chordIdx: 1 },
+          { chord: "",       tech: "",    strum: "↓", type: "strum", chordIdx: 1 },
+          { chord: "",       tech: "",    strum: "↑", type: "strum", chordIdx: 1 },
+          { chord: "",       tech: "",    strum: "↓", type: "strum", chordIdx: 1 },
+          { chord: "",       tech: "",    strum: "↑", type: "strum", chordIdx: 1, barEnd: true },
+          // Measure 5
           { chord: "Csus2",      tech: "",    strum: "↓", type: "strum", chordIdx: 2 },
-          { chord: "Bbadd9",     tech: "",    strum: "↓", type: "strum", chordIdx: 1 },
-          { chord: "Gsus2",      tech: "",    strum: "↓", type: "strum", chordIdx: 0 },
-          { chord: "",           tech: "tie", strum: "~", type: "tie",   chordIdx: 0, barEnd: true }
+          { chord: "",           tech: "",    strum: "↑", type: "strum", chordIdx: 2 },
+          { chord: "",           tech: "",    strum: "↓", type: "strum", chordIdx: 2 },
+          { chord: "",           tech: "",    strum: "↑", type: "strum", chordIdx: 2 },
+          { chord: "",           tech: "",    strum: "↓", type: "strum", chordIdx: 2 },
+          { chord: "",           tech: "",    strum: "↑", type: "strum", chordIdx: 2 },
+          { chord: "",           tech: "",    strum: "↓", type: "strum", chordIdx: 2 },
+          { chord: "Ebmaj7sus2", tech: "",    strum: "↑", type: "strum", chordIdx: 3, barEnd: true },
+          // Measure 6
+          { chord: "",           tech: "tie", strum: "~", type: "tie",   chordIdx: 3 },
+          { chord: "",           tech: "",    strum: "↑", type: "strum", chordIdx: 3 },
+          { chord: "",           tech: "",    strum: "↓", type: "strum", chordIdx: 3 },
+          { chord: "",           tech: "",    strum: "↑", type: "strum", chordIdx: 3 },
+          { chord: "",           tech: "",    strum: "↓", type: "strum", chordIdx: 3 },
+          { chord: "",           tech: "",    strum: "↑", type: "strum", chordIdx: 3 },
+          { chord: "",           tech: "",    strum: "↓", type: "strum", chordIdx: 3 },
+          { chord: "",           tech: "",    strum: "↑", type: "strum", chordIdx: 3, barEnd: true },
+          // Measure 7
+          { chord: "Csus2",      tech: "",    strum: "↓", type: "strum", chordIdx: 2 },
+          { chord: "",           tech: "",    strum: "↑", type: "strum", chordIdx: 2 },
+          { chord: "",           tech: "",    strum: "↓", type: "strum", chordIdx: 2 },
+          { chord: "",           tech: "",    strum: "↑", type: "strum", chordIdx: 2 },
+          { chord: "",           tech: "",    strum: "↓", type: "strum", chordIdx: 2 },
+          { chord: "",           tech: "",    strum: "↑", type: "strum", chordIdx: 2 },
+          { chord: "",           tech: "",    strum: "↓", type: "strum", chordIdx: 2 },
+          { chord: "Ebmaj7sus2", tech: "",    strum: "↑", type: "strum", chordIdx: 3, barEnd: true },
+          // Measure 8
+          { chord: "",           tech: "tie", strum: "~", type: "tie",   chordIdx: 3 },
+          { chord: "",           tech: "",    strum: "↑", type: "strum", chordIdx: 3 },
+          { chord: "",           tech: "",    strum: "↓", type: "strum", chordIdx: 3 },
+          { chord: "",           tech: "",    strum: "↑", type: "strum", chordIdx: 3 },
+          { chord: "",           tech: "",    strum: "↓", type: "strum", chordIdx: 3 },
+          { chord: "",           tech: "",    strum: "↑", type: "strum", chordIdx: 3 },
+          { chord: "",           tech: "",    strum: "↓", type: "pick",  frets: [10, -1, -1, -1, -1, -1] },
+          { chord: "",           tech: "sl.", strum: "→", type: "pick",  frets: [12, -1, -1, -1, -1, -1], barEnd: true },
+          // Measure 9
+          { chord: "G5/D",       tech: "",    strum: "↓", type: "strum", chordIdx: 4 },
+          { chord: "",           tech: "tie", strum: "~", type: "tie",   chordIdx: 4 },
+          { chord: "",           tech: "tie", strum: "~", type: "tie",   chordIdx: 4 },
+          { chord: "",           tech: "tie", strum: "~", type: "tie",   chordIdx: 4, barEnd: true }
         ]
       },
-      // PHASE I: STEP 5A
+
+      // PHASE I: STEP 5A (Full 18-Measure MBV 2-Finger Dyad Framework)
       {
         id: "phase1_twofinger_mbv",
         phase: "Phase I: Moveable Basics",
         step: "Step 5A",
-        title: "2-Finger MBV Dyads (Key of Bm)",
-        guide: "My Bloody Valentine-style two-finger shapes up the neck (`2 x 0 2`, `3 x 0 4`, `5 x 0 5`, `7 x 0 7`, `10 x 0 11`, `12 x 0 12`, `14 x 0 14`).",
-        criteria: "Lightly brush your index finger against the A string to mute it while letting the open D string drone.",
+        title: "2-Finger MBV Dyads (Full 18-Measure TAB)",
+        guide: "Complete 18-measure My Bloody Valentine-style framework (`2 x 0 2` → `3 x 0 4` → `5 x 0 5` → `7 x 0 7` → `10 x 0 11` → `12 x 0 12` → `14 x 0 14`).",
+        criteria: "Lightly rub your index finger over the A string to cancel it while letting the open D string ring continuously.",
         chords: [
-          { name: "D/F#", frets: [2, -1, 0, 2, -1, -1], desc: "2nd fret dyad. Index mutes A string." },
-          { name: "G", frets: [3, -1, 0, 4, -1, -1], desc: "3rd/4th fret G dyad." },
-          { name: "Amadd11", frets: [5, -1, 0, 5, -1, -1], desc: "5th fret indie voicing." },
-          { name: "Bm", frets: [7, -1, 0, 7, -1, -1], desc: "7th fret minor anchor." },
-          { name: "D", frets: [10, -1, 0, 11, -1, -1], desc: "10th/11th fret D dyad." },
-          { name: "Em7", frets: [12, -1, 0, 12, -1, -1], desc: "12th fret octave dyad." },
-          { name: "D/F# (14fr)", frets: [14, -1, 0, 14, -1, -1], desc: "14th fret octave resolution." }
+          { name: "D/F#", frets: [2, -1, 0, 2, -1, -1], desc: "2nd fret dyad (2-x-0-2-x-x)." },
+          { name: "G", frets: [3, -1, 0, 4, -1, -1], desc: "3rd/4th fret G dyad (3-x-0-4-x-x)." },
+          { name: "Amadd11", frets: [5, -1, 0, 5, -1, -1], desc: "5th fret indie voicing (5-x-0-5-x-x)." },
+          { name: "Bm", frets: [7, -1, 0, 7, -1, -1], desc: "7th fret minor anchor (7-x-0-7-x-x)." },
+          { name: "D", frets: [10, -1, 0, 11, -1, -1], desc: "10th/11th fret D dyad (10-x-0-11-x-x)." },
+          { name: "Em7", frets: [12, -1, 0, 12, -1, -1], desc: "12th fret octave dyad (12-x-0-12-x-x)." },
+          { name: "D/F# (14fr)", frets: [14, -1, 0, 14, -1, -1], desc: "14th fret octave resolution (14-x-0-14-x-x)." }
         ],
         tab: [
-          { chord: "D/F#",        tech: "",    strum: "↓", type: "strum", chordIdx: 0 },
-          { chord: "G",           tech: "",    strum: "↓", type: "strum", chordIdx: 1 },
-          { chord: "Amadd11",     tech: "",    strum: "↓", type: "strum", chordIdx: 2 },
-          { chord: "Bm",          tech: "",    strum: "↓", type: "strum", chordIdx: 3, barEnd: true },
-          { chord: "D",           tech: "",    strum: "↓", type: "strum", chordIdx: 4 },
-          { chord: "Em7",         tech: "",    strum: "↓", type: "strum", chordIdx: 5 },
-          { chord: "D/F# (14fr)", tech: "",    strum: "↓", type: "strum", chordIdx: 6 },
-          { chord: "",            tech: "tie", strum: "~", type: "tie",   chordIdx: 6, barEnd: true },
-          { chord: "D",           tech: "",    strum: "↓", type: "strum", chordIdx: 4 },
-          { chord: "Bm",          tech: "",    strum: "↓", type: "strum", chordIdx: 3 },
-          { chord: "G",           tech: "",    strum: "↓", type: "strum", chordIdx: 1 },
-          { chord: "D/F#",        tech: "",    strum: "↓", type: "strum", chordIdx: 0, barEnd: true }
+          // M1-M2
+          { chord: "D/F#",    tech: "", strum: "↓", type: "strum", chordIdx: 0 },
+          { chord: "",        tech: "", strum: "↓", type: "strum", chordIdx: 0 },
+          { chord: "",        tech: "", strum: "↓", type: "strum", chordIdx: 0 },
+          { chord: "G",       tech: "", strum: "↓", type: "strum", chordIdx: 1 },
+          { chord: "",        tech: "", strum: "↓", type: "strum", chordIdx: 1, barEnd: true },
+          // M3-M4
+          { chord: "Amadd11", tech: "", strum: "↓", type: "strum", chordIdx: 2 },
+          { chord: "",        tech: "", strum: "↓", type: "strum", chordIdx: 2 },
+          { chord: "",        tech: "", strum: "↓", type: "strum", chordIdx: 2 },
+          { chord: "Bm",      tech: "", strum: "↓", type: "strum", chordIdx: 3 },
+          { chord: "",        tech: "", strum: "↓", type: "strum", chordIdx: 3, barEnd: true },
+          // M5-M8 (repeats M1-M4)
+          { chord: "D/F#",    tech: "", strum: "↓", type: "strum", chordIdx: 0 },
+          { chord: "G",       tech: "", strum: "↓", type: "strum", chordIdx: 1 },
+          { chord: "Amadd11", tech: "", strum: "↓", type: "strum", chordIdx: 2 },
+          { chord: "Bm",      tech: "", strum: "↓", type: "strum", chordIdx: 3, barEnd: true },
+          // M9-M11 (10 -> 12 -> 14 -> 10)
+          { chord: "D",           tech: "", strum: "↓", type: "strum", chordIdx: 4 },
+          { chord: "",            tech: "", strum: "↓", type: "strum", chordIdx: 4 },
+          { chord: "Em7",         tech: "", strum: "↓", type: "strum", chordIdx: 5 },
+          { chord: "",            tech: "", strum: "↓", type: "strum", chordIdx: 5, barEnd: true },
+          { chord: "D/F# (14fr)", tech: "", strum: "↓", type: "strum", chordIdx: 6 },
+          { chord: "",            tech: "", strum: "↓", type: "strum", chordIdx: 6 },
+          { chord: "D",           tech: "", strum: "↓", type: "strum", chordIdx: 4 },
+          { chord: "",            tech: "", strum: "↓", type: "strum", chordIdx: 4, barEnd: true },
+          // M12-M18 (2 -> 3 -> 10 -> 12 -> 14 -> 10 -> 2 -> 3 -> 10)
+          { chord: "D/F#",        tech: "", strum: "↓", type: "strum", chordIdx: 0 },
+          { chord: "G",           tech: "", strum: "↓", type: "strum", chordIdx: 1 },
+          { chord: "D",           tech: "", strum: "↓", type: "strum", chordIdx: 4 },
+          { chord: "Em7",         tech: "", strum: "↓", type: "strum", chordIdx: 5, barEnd: true },
+          { chord: "D/F# (14fr)", tech: "", strum: "↓", type: "strum", chordIdx: 6 },
+          { chord: "D",           tech: "", strum: "↓", type: "strum", chordIdx: 4 },
+          { chord: "D/F#",        tech: "", strum: "↓", type: "strum", chordIdx: 0 },
+          { chord: "G",           tech: "", strum: "↓", type: "strum", chordIdx: 1, barEnd: true },
+          { chord: "D",           tech: "", strum: "↓", type: "strum", chordIdx: 4 },
+          { chord: "",            tech: "tie", strum: "~", type: "tie", chordIdx: 4, barEnd: true }
         ]
       },
-      // PHASE I: STEP 5B-6
+
+      // PHASE I: STEP 6 (Exact 6-Measure Example Strum Pattern from Page 10)
       {
         id: "phase1_twofinger_triads",
         phase: "Phase I: Moveable Basics",
         step: "Step 5B–6",
-        title: "2-Finger Triads & 5 Moveable Shapes",
-        guide: "Sets of 3 harmonious shapes in E minor (`Em/G`, `Bm/A`, `G/D`, `Bm/D`, `Am9/C`) followed by the 5 moveable open-string shapes (`3-3-2-0-0-0` → `5-5-4-0-0-0` → `10-10-9-0-0-0`).",
-        criteria: "Keep the open G and B strings ringing across every transition.",
+        title: "5 Moveable Open-String Shapes (Full 6-Measure TAB)",
+        guide: "Exact 8th-note strum pattern TAB from Step 6 (`3-3-2-0-0-0` → tied upbeat into `5-5-4-0-0-0` → tied upbeat into `10-10-9-0-0-0` → `5-5-4-0-0-0` → `3-3-2-0-0-0`).",
+        criteria: "Make sure there is no separation between the chords and that the open G, B, and high E strings ring out cleanly.",
         chords: [
-          { name: "Em/G", frets: [3, 2, 0, 0, 0, -1], desc: "E minor set #1: 3-2-0-0-0-x." },
-          { name: "Bm/A", frets: [-1, 0, 4, 4, 3, -1], desc: "E minor set #2: x-0-4-4-3-x." },
-          { name: "G/D", frets: [-1, 10, 9, 0, 0, -1], desc: "E minor set #3: x-10-9-0-0-x." },
-          { name: "Gadd11(no5)", frets: [3, 3, 2, 0, 0, 0], desc: "Moveable shape #1: 3-3-2-0-0-0." },
-          { name: "Bm7/A", frets: [5, 5, 4, 0, 0, 0], desc: "Moveable shape #2: 5-5-4-0-0-0." },
-          { name: "G/D (High)", frets: [10, 10, 9, 0, 0, 0], desc: "Moveable shape #3: 10-10-9-0-0-0." },
-          { name: "Cmaj7", frets: [8, -1, 10, 9, 10, -1], desc: "Moveable shape #4: 8-x-10-9-10-x." },
-          { name: "D6", frets: [10, -1, 12, 11, 12, -1], desc: "Moveable shape #5: 10-x-12-11-12-x." }
+          { name: "Gadd11(no5)", frets: [3, 3, 2, 0, 0, 0], desc: "Shape #1: 3-3-2-0-0-0." },
+          { name: "Bm7/A", frets: [5, 5, 4, 0, 0, 0], desc: "Shape #2: 5-5-4-0-0-0." },
+          { name: "G/D", frets: [10, 10, 9, 0, 0, 0], desc: "Shape #3: 10-10-9-0-0-0." },
+          { name: "Cmaj7", frets: [8, -1, 10, 9, 10, -1], desc: "Shape #4: 8-x-10-9-10-x." },
+          { name: "D6", frets: [10, -1, 12, 11, 12, -1], desc: "Shape #5: 10-x-12-11-12-x." }
         ],
         tab: [
-          // First 4 bars: 5 Moveable Shapes TAB from Step 6
-          { chord: "Gadd11(no5)", tech: "",    strum: "↓", type: "strum", chordIdx: 3 },
-          { chord: "",            tech: "",    strum: "↑", type: "strum", chordIdx: 3 },
-          { chord: "",            tech: "",    strum: "↓", type: "strum", chordIdx: 3 },
-          { chord: "",            tech: "",    strum: "↑", type: "strum", chordIdx: 3, barEnd: true },
-          { chord: "",            tech: "tie", strum: "~", type: "tie",   chordIdx: 3 },
-          { chord: "Bm7/A",       tech: "",    strum: "↓", type: "strum", chordIdx: 4 },
-          { chord: "",            tech: "",    strum: "↑", type: "strum", chordIdx: 4 },
-          { chord: "G/D (High)",  tech: "",    strum: "↓", type: "strum", chordIdx: 5, barEnd: true },
-          { chord: "",            tech: "tie", strum: "~", type: "tie",   chordIdx: 5 },
-          { chord: "",            tech: "",    strum: "↑", type: "strum", chordIdx: 5 },
-          { chord: "Bm7/A",       tech: "",    strum: "↓", type: "strum", chordIdx: 4 },
-          { chord: "Gadd11(no5)", tech: "",    strum: "↓", type: "strum", chordIdx: 3, barEnd: true },
-          { chord: "Cmaj7",       tech: "",    strum: "↓", type: "strum", chordIdx: 6 },
-          { chord: "D6",          tech: "",    strum: "↓", type: "strum", chordIdx: 7 },
-          { chord: "Em/G",        tech: "",    strum: "↓", type: "strum", chordIdx: 0 },
-          { chord: "Bm/A",        tech: "",    strum: "↓", type: "strum", chordIdx: 1, barEnd: true }
+          // M43: 3-3-2-0-0-0 (7 eighths + tied 8th)
+          { chord: "Gadd11(no5)", tech: "",    strum: "↓", type: "strum", chordIdx: 0 },
+          { chord: "",            tech: "",    strum: "↑", type: "strum", chordIdx: 0 },
+          { chord: "",            tech: "",    strum: "↓", type: "strum", chordIdx: 0 },
+          { chord: "",            tech: "",    strum: "↑", type: "strum", chordIdx: 0 },
+          { chord: "",            tech: "",    strum: "↓", type: "strum", chordIdx: 0 },
+          { chord: "",            tech: "",    strum: "↑", type: "strum", chordIdx: 0 },
+          { chord: "",            tech: "",    strum: "↓", type: "strum", chordIdx: 0 },
+          { chord: "",            tech: "",    strum: "↑", type: "strum", chordIdx: 0, barEnd: true },
+          // M44: Tied beat 1 -> 5-5-4-0-0-0 (7 eighths)
+          { chord: "",            tech: "tie", strum: "~", type: "tie",   chordIdx: 0 },
+          { chord: "Bm7/A",       tech: "",    strum: "↑", type: "strum", chordIdx: 1 },
+          { chord: "",            tech: "",    strum: "↓", type: "strum", chordIdx: 1 },
+          { chord: "",            tech: "",    strum: "↑", type: "strum", chordIdx: 1 },
+          { chord: "",            tech: "",    strum: "↓", type: "strum", chordIdx: 1 },
+          { chord: "",            tech: "",    strum: "↑", type: "strum", chordIdx: 1 },
+          { chord: "",            tech: "",    strum: "↓", type: "strum", chordIdx: 1 },
+          { chord: "",            tech: "",    strum: "↑", type: "strum", chordIdx: 1, barEnd: true },
+          // M45: Tied beat 1 -> 10-10-9-0-0-0 (7 eighths)
+          { chord: "",            tech: "tie", strum: "~", type: "tie",   chordIdx: 1 },
+          { chord: "G/D",         tech: "",    strum: "↑", type: "strum", chordIdx: 2 },
+          { chord: "",            tech: "",    strum: "↓", type: "strum", chordIdx: 2 },
+          { chord: "",            tech: "",    strum: "↑", type: "strum", chordIdx: 2 },
+          { chord: "",            tech: "",    strum: "↓", type: "strum", chordIdx: 2 },
+          { chord: "",            tech: "",    strum: "↑", type: "strum", chordIdx: 2 },
+          { chord: "",            tech: "",    strum: "↓", type: "strum", chordIdx: 2 },
+          { chord: "",            tech: "",    strum: "↑", type: "strum", chordIdx: 2, barEnd: true },
+          // M46: 5-5-4-0-0-0 (8 eighths)
+          { chord: "Bm7/A",       tech: "",    strum: "↓", type: "strum", chordIdx: 1 },
+          { chord: "",            tech: "",    strum: "↑", type: "strum", chordIdx: 1 },
+          { chord: "",            tech: "",    strum: "↓", type: "strum", chordIdx: 1 },
+          { chord: "",            tech: "",    strum: "↑", type: "strum", chordIdx: 1 },
+          { chord: "",            tech: "",    strum: "↓", type: "strum", chordIdx: 1 },
+          { chord: "",            tech: "",    strum: "↑", type: "strum", chordIdx: 1 },
+          { chord: "",            tech: "",    strum: "↓", type: "strum", chordIdx: 1 },
+          { chord: "",            tech: "",    strum: "↑", type: "strum", chordIdx: 1, barEnd: true },
+          // M47-M48: Tied beat 1 -> 3-3-2-0-0-0 -> whole note tie
+          { chord: "",            tech: "tie", strum: "~", type: "tie",   chordIdx: 1 },
+          { chord: "Gadd11(no5)", tech: "",    strum: "↑", type: "strum", chordIdx: 0 },
+          { chord: "",            tech: "",    strum: "↓", type: "strum", chordIdx: 0 },
+          { chord: "",            tech: "",    strum: "↑", type: "strum", chordIdx: 0 },
+          { chord: "",            tech: "",    strum: "↓", type: "strum", chordIdx: 0 },
+          { chord: "",            tech: "",    strum: "↑", type: "strum", chordIdx: 0 },
+          { chord: "",            tech: "",    strum: "↓", type: "strum", chordIdx: 0 },
+          { chord: "",            tech: "",    strum: "↑", type: "strum", chordIdx: 0, barEnd: true },
+          { chord: "",            tech: "tie", strum: "~", type: "tie",   chordIdx: 0 },
+          { chord: "",            tech: "tie", strum: "~", type: "tie",   chordIdx: 0 },
+          { chord: "",            tech: "tie", strum: "~", type: "tie",   chordIdx: 0 },
+          { chord: "",            tech: "tie", strum: "~", type: "tie",   chordIdx: 0, barEnd: true }
         ]
       },
-      // PHASE I: STEP 7 (EXACT 6-MEASURE GROOVE IN Em)
+
+      // PHASE I: STEP 7 (Exact 6-Measure Syncopated Groove in Em)
       {
         id: "phase1_em_voicings",
         phase: "Phase I: Moveable Basics",
         step: "Step 7",
         title: "Expanding Chord Voicings & Groove in Em",
-        guide: "The exact 6-measure syncopated groove in E minor from Phase I Step 7, combining bass pedal notes with ringing open G, B, and E strings.",
-        criteria: "Accent the syncopated chord stabs while letting the open strings ring across the 16th-note ties.",
+        guide: "The exact 6-measure syncopated groove in E minor from Step 7, combining bass pedal notes with ringing open G, B, and high E strings.",
+        criteria: "Accent the syncopated chord stabs while letting the open strings ring across the ties.",
         chords: [
           { name: "Esus2/4", frets: [0, 2, 4, 2, 0, 0], desc: "Measure 1 stab: 0-2-4-2-0-0." },
           { name: "Em", frets: [0, 2, 2, 0, 0, 0], desc: "Open Em anchor: 0-2-2-0-0-0." },
@@ -969,7 +1178,7 @@
           { name: "Bm7add4", frets: [3, 3, 2, 0, 0, 0], desc: "Measure 4 resolution: 3-3-2-0-0-0." }
         ],
         tab: [
-          // M1
+          // M1-M2
           { chord: "Em",      tech: "",    strum: "↓", type: "pick",  frets: [0, -1, -1, -1, -1, -1] },
           { chord: "",        tech: "",    strum: "↑", type: "pick",  frets: [-1, 2, -1, -1, -1, -1] },
           { chord: "Esus2/4", tech: ">",   strum: "↓", type: "strum", chordIdx: 0 },
@@ -978,7 +1187,7 @@
           { chord: "",        tech: "",    strum: "↑", type: "pick",  frets: [-1, -1, -1, -1, -1, 0] },
           { chord: "",        tech: "",    strum: "↓", type: "pick",  frets: [0, -1, -1, -1, -1, -1] },
           { chord: "",        tech: "",    strum: "↑", type: "strum", chordIdx: 1, barEnd: true },
-          // M3 (7th fret -> 5th fret)
+          // M3
           { chord: "",        tech: "",    strum: "↓", type: "pick",  frets: [7, -1, -1, -1, -1, -1] },
           { chord: "",        tech: "",    strum: "↑", type: "pick",  frets: [-1, 7, -1, -1, -1, -1] },
           { chord: "Emadd11", tech: ">",   strum: "↓", type: "strum", chordIdx: 2 },
@@ -987,7 +1196,7 @@
           { chord: "",        tech: "",    strum: "↑", type: "pick",  frets: [-1, -1, -1, 3, -1, -1] },
           { chord: "",        tech: "",    strum: "↓", type: "pick",  frets: [5, -1, -1, -1, -1, -1] },
           { chord: "",        tech: "",    strum: "↑", type: "strum", chordIdx: 3, barEnd: true },
-          // M4-6 (3rd fret -> Open Em)
+          // M4-M6
           { chord: "",        tech: "",    strum: "↓", type: "pick",  frets: [3, -1, -1, -1, -1, -1] },
           { chord: "",        tech: "",    strum: "↑", type: "pick",  frets: [-1, 3, -1, -1, -1, -1] },
           { chord: "Csus4",   tech: ">",   strum: "↓", type: "strum", chordIdx: 4 },
@@ -999,14 +1208,14 @@
         ]
       },
 
-      // PHASE II: STEP 1 (EXACT 12-MEASURE LUSH / SLOWDIVE PROGRESSION)
+      // PHASE II: STEP 1 (Full 12-Measure Lush / Slowdive Progression)
       {
         id: "phase2_ambient_lush",
         phase: "Phase II: Harmonies & Chord-Scales",
         step: "Step 1",
-        title: "Lush / Slowdive Descending Progression",
+        title: "Lush / Slowdive Descending Movement (12 Measures)",
         guide: "Inspired by Lush, Slowdive, and post-rock: shift a single note along a string over a constant open A drone (`5 → 3 → 2` on the B string, then `0 → 5 → 3 → 2 → 0` on the D string).",
-        criteria: "Use constant down-up strumming (`↓ ↓ ↑ ↓ ↓ ↑ ↑ ↓ ↓ ↑ ↓ ↑`) while shifting the single moving voice.",
+        criteria: "Keep the open A and high E strings ringing continuously while moving the inner note.",
         chords: [
           { name: "Asus4 (5fr)", frets: [-1, 0, 2, 0, 5, 0], desc: "Measure 1: x-0-2-0-5-0." },
           { name: "Asus4 (3fr)", frets: [-1, 0, 2, 0, 3, 0], desc: "Measure 2: x-0-2-0-3-0." },
@@ -1018,7 +1227,6 @@
           { name: "D5/A (Open)", frets: [-1, 0, 0, 0, 2, 3], desc: "Measure 12: x-0-0-0-2-3." }
         ],
         tab: [
-          // M1-M3: Descending on B string (5 -> 3 -> 2)
           { chord: "Asus4 (5fr)",   tech: "", strum: "↓", type: "strum", chordIdx: 0 },
           { chord: "",              tech: "", strum: "↓", type: "strum", chordIdx: 0 },
           { chord: "",              tech: "", strum: "↑", type: "strum", chordIdx: 0, barEnd: true },
@@ -1028,11 +1236,9 @@
           { chord: "Aadd11",        tech: "", strum: "↓", type: "strum", chordIdx: 2 },
           { chord: "",              tech: "", strum: "↓", type: "strum", chordIdx: 2 },
           { chord: "",              tech: "", strum: "↑", type: "strum", chordIdx: 2, barEnd: true },
-          // M4-M6: Asus4 -> D5/A -> A7sus4
           { chord: "Asus4 (3fr)",   tech: "", strum: "↓", type: "strum", chordIdx: 1 },
           { chord: "D5/A",          tech: "", strum: "↓", type: "strum", chordIdx: 3 },
           { chord: "A7sus4 (High)", tech: "", strum: "↓", type: "strum", chordIdx: 4, barEnd: true },
-          // M7-M12: Descending on D string (5 -> 3 -> 2 -> 0)
           { chord: "Asus4 (3fr)",   tech: "", strum: "↓", type: "strum", chordIdx: 1 },
           { chord: "A7sus4 (High)", tech: "", strum: "↓", type: "strum", chordIdx: 4 },
           { chord: "A7sus4 (5fr)",  tech: "", strum: "↓", type: "strum", chordIdx: 5, barEnd: true },
@@ -1041,12 +1247,13 @@
           { chord: "D5/A (Open)",   tech: "", strum: "↓", type: "strum", chordIdx: 7, barEnd: true }
         ]
       },
+
       // PHASE II: STEP 2
       {
         id: "phase2_diatonic_e",
         phase: "Phase II: Harmonies & Chord-Scales",
         step: "Step 2",
-        title: "Key of E Diatonic Foundation",
+        title: "Key of E Diatonic Scale Foundation",
         guide: "The harmonized E major scale up the neck (`E` → `F#m` → `G#m` → `A` → `B7` → `C#m` → `D#ø` → `E`).",
         criteria: "Ascend smoothly from open E up to the 9th fret C#m and resolve to E on the 7th fret.",
         chords: [
@@ -1070,6 +1277,7 @@
           { chord: "E (7fr)", tech: "", strum: "↓", type: "strum", chordIdx: 7, barEnd: true }
         ]
       },
+
       // PHASE II: STEP 3A
       {
         id: "phase2_chordscale_drones",
@@ -1099,13 +1307,14 @@
           { chord: "Eadd9 (12fr)", tech: "", strum: "↓", type: "strum", chordIdx: 7, barEnd: true }
         ]
       },
+
       // PHASE II: STEP 3B
       {
         id: "phase2_chordscale_nextstep",
         phase: "Phase II: Harmonies & Chord-Scales",
         step: "Step 3B",
-        title: "Chord-Scale Next Step Creation",
-        guide: "4 new alterations in E major (`Emaj7`, `B7sus4`, `Esus2/C#`, `E6/D#`, and high `Emaj7` at 12-11-13-13-0-0).",
+        title: "Chord-Scale Next Step Variations",
+        guide: "Alternate upper-neck voicings in E major (`Emaj7`, `B7sus4`, `Esus2/C#`, `E6/D#`, and high `Emaj7` at 12-11-13-13-0-0).",
         criteria: "Keep the open B and high E strings chiming clearly through the 9th, 11th, and 12th frets.",
         chords: [
           { name: "Emaj7", frets: [0, 2, 1, 1, 0, 0], desc: "Open Emaj7." },
@@ -1128,14 +1337,15 @@
           { chord: "Emaj7 (12fr)", tech: "", strum: "↓", type: "strum", chordIdx: 7, barEnd: true }
         ]
       },
-      // PHASE III: STEP 1 (EXACT 8-MEASURE SUN PROGRESSION + STRUM PATTERN)
+
+      // PHASE III: STEP 1
       {
         id: "phase3_emaj7_center",
         phase: "Phase III: Soundscapes & Modulations",
         step: "Step 1",
-        title: "Emaj7 Planetary Progression",
+        title: "Emaj7 Planetary Progression (8 Measures)",
         guide: "Emaj7 (`0-7-9-8-9-0`) is the sun while Aadd9, Badd11, E6add9/G#, and F#7sus4 revolve around it, ending on the high-voicing Emaj7 (`0-x-2-4-4-4`).",
-        criteria: "Practice both the half-note harmonic layout and the driving 1-measure syncopated strum pattern.",
+        criteria: "Let the high 7th/8th/9th fret Emaj7 ring out clearly before orbiting to Aadd9.",
         chords: [
           { name: "Emaj7 (Sun)", frets: [0, 7, 9, 8, 9, 0], desc: "Central 7th/9th fret Emaj7." },
           { name: "Aadd9", frets: [5, -1, 7, 6, 0, 0], desc: "5th fret Aadd9." },
@@ -1148,29 +1358,26 @@
           { name: "Emaj7 (End)", frets: [0, -1, 2, 4, 4, 4], desc: "Final high-voicing Emaj7 (0-x-2-4-4-4)." }
         ],
         tab: [
-          // M1-M2
           { chord: "Emaj7 (Sun)",  tech: "",    strum: "↓", type: "strum", chordIdx: 0 },
           { chord: "Aadd9",        tech: "",    strum: "↓", type: "strum", chordIdx: 1, barEnd: true },
           { chord: "Emaj7 (Sun)",  tech: "",    strum: "↓", type: "strum", chordIdx: 0 },
           { chord: "Aadd9",        tech: "",    strum: "↓", type: "strum", chordIdx: 1, barEnd: true },
-          // M3-M4
           { chord: "Badd11(no5)",  tech: "",    strum: "↓", type: "strum", chordIdx: 2 },
           { chord: "",             tech: "tie", strum: "~", type: "tie",   chordIdx: 2, barEnd: true },
           { chord: "Emaj7 (Sun)",  tech: "",    strum: "↓", type: "strum", chordIdx: 0 },
           { chord: "Aadd9",        tech: "",    strum: "↓", type: "strum", chordIdx: 1, barEnd: true },
-          // M5-M6
           { chord: "E6add9/G#",    tech: "",    strum: "↓", type: "strum", chordIdx: 3 },
           { chord: "F#7sus4",      tech: "",    strum: "↓", type: "strum", chordIdx: 4, barEnd: true },
           { chord: "Emaj7 (Open)", tech: "",    strum: "↓", type: "strum", chordIdx: 5 },
           { chord: "E",            tech: "",    strum: "↓", type: "strum", chordIdx: 6, barEnd: true },
-          // M7-M8
           { chord: "Eadd9",        tech: "",    strum: "↓", type: "strum", chordIdx: 7 },
           { chord: "E",            tech: "",    strum: "↓", type: "strum", chordIdx: 6, barEnd: true },
           { chord: "Emaj7 (End)",  tech: "",    strum: "↓", type: "strum", chordIdx: 8 },
           { chord: "",             tech: "tie", strum: "~", type: "tie",   chordIdx: 8, barEnd: true }
         ]
       },
-      // PHASE III: STEP 2 (EXACT PICKING PATTERN IN KEY OF B)
+
+      // PHASE III: STEP 2 (Exact Arpeggio Picking Pattern in Key of B)
       {
         id: "phase3_key_of_b",
         phase: "Phase III: Soundscapes & Modulations",
@@ -1187,7 +1394,6 @@
           { name: "E6add9/G#", frets: [4, -1, 4, 6, 0, 0], desc: "4th fret E6add9/G#." }
         ],
         tab: [
-          // M1: Badd11/E -> Badd11 arpeggio
           { chord: "Badd11/E",  tech: "ring", strum: "↓", type: "strum", chordIdx: 0 },
           { chord: "",          tech: "",     strum: "↑", type: "pick",  frets: [-1, -1, -1, -1, -1, 0] },
           { chord: "",          tech: "",     strum: "↑", type: "pick",  frets: [-1, -1, -1, -1, 0, -1] },
@@ -1196,7 +1402,6 @@
           { chord: "",          tech: "",     strum: "↑", type: "pick",  frets: [-1, -1, -1, -1, 0, -1] },
           { chord: "",          tech: "",     strum: "↑", type: "pick",  frets: [-1, -1, -1, 8, -1, -1] },
           { chord: "",          tech: "",     strum: "↑", type: "pick",  frets: [-1, -1, -1, -1, -1, 0], barEnd: true },
-          // M3: Badd11/E -> F#7sus4 arpeggio
           { chord: "Badd11/E",  tech: "ring", strum: "↓", type: "strum", chordIdx: 0 },
           { chord: "",          tech: "",     strum: "↑", type: "pick",  frets: [-1, -1, -1, -1, -1, 0] },
           { chord: "",          tech: "",     strum: "↑", type: "pick",  frets: [-1, -1, -1, -1, 0, -1] },
@@ -1205,7 +1410,6 @@
           { chord: "",          tech: "",     strum: "↑", type: "pick",  frets: [-1, -1, -1, -1, 0, -1] },
           { chord: "",          tech: "",     strum: "↑", type: "pick",  frets: [-1, -1, -1, 11, -1, -1] },
           { chord: "",          tech: "",     strum: "↑", type: "pick",  frets: [-1, -1, -1, -1, -1, 0], barEnd: true },
-          // M4 & M8: Bsus4/C# -> Aadd9 -> E6add9/G#
           { chord: "Bsus4/C#",  tech: "ring", strum: "↓", type: "strum", chordIdx: 3 },
           { chord: "",          tech: "",     strum: "↑", type: "pick",  frets: [-1, -1, -1, -1, -1, 0] },
           { chord: "Aadd9",     tech: "",     strum: "↓", type: "strum", chordIdx: 4 },
@@ -1216,7 +1420,8 @@
           { chord: "",          tech: "",     strum: "↑", type: "pick",  frets: [-1, -1, -1, -1, -1, 0], barEnd: true }
         ]
       },
-      // PHASE III: STEP 3 (LOWER SHAPES + HIGH COMPANIONS + C#m PENTATONIC)
+
+      // PHASE III: STEP 3
       {
         id: "phase3_reoccurring_shapes",
         phase: "Phase III: Soundscapes & Modulations",
@@ -1235,17 +1440,14 @@
           { name: "Bsus4 (High)", frets: [-1, -1, 9, 11, 12, 0], desc: "High companion #4: x-x-9-11-12-0." }
         ],
         tab: [
-          // Lower 4 shapes
           { chord: "F#7sus4",      tech: "",     strum: "↓", type: "strum", chordIdx: 0 },
           { chord: "E6add9/G#",    tech: "",     strum: "↓", type: "strum", chordIdx: 1 },
           { chord: "B7sus4",       tech: "",     strum: "↓", type: "strum", chordIdx: 2 },
           { chord: "Bsus4/C#",     tech: "",     strum: "↓", type: "strum", chordIdx: 3, barEnd: true },
-          // Higher pitch companion chords
           { chord: "E5 (High)",    tech: "high", strum: "↓", type: "strum", chordIdx: 4 },
           { chord: "C#m11 (High)", tech: "high", strum: "↓", type: "strum", chordIdx: 5 },
           { chord: "A5 (High)",    tech: "high", strum: "↓", type: "strum", chordIdx: 6 },
           { chord: "Bsus4 (High)", tech: "high", strum: "↓", type: "strum", chordIdx: 7, barEnd: true },
-          // C#m Pentatonic Melody (Measures 5-6)
           { chord: "C#m Pent.",    tech: "lead", strum: "↓", type: "pick",  frets: [9, -1, -1, -1, -1, -1] },
           { chord: "",             tech: "",     strum: "↑", type: "pick",  frets: [12, -1, -1, -1, -1, -1] },
           { chord: "",             tech: "",     strum: "↓", type: "pick",  frets: [-1, 9, -1, -1, -1, -1] },
@@ -1260,13 +1462,14 @@
           { chord: "",             tech: "",     strum: "↑", type: "pick",  frets: [-1, -1, -1, -1, -1, 12], barEnd: true }
         ]
       },
-      // PHASE III: STEP 4 (KEY OF A JAM WITH BASS SLIDES)
+
+      // PHASE III: STEP 4
       {
         id: "phase3_key_of_a",
         phase: "Phase III: Soundscapes & Modulations",
         step: "Step 4",
         title: "Key of A Jam with Bass Slides",
-        guide: "Includes the two higher-range Amaj7 voicings (`0-6-6-5-0` and `9-11-11-9-9-0`) plus the example jam featuring smooth bass slides (`2 sl. 4` on low E).",
+        guide: "Includes the two higher-range Amaj7 voicings (`5-7-6-6-0-0` and `9-11-11-9-9-0`) plus the example jam featuring smooth bass slides (`2 sl. 4` on low E).",
         criteria: "Slide smoothly from the 2nd fret to the 4th fret on the low E string to connect the measures.",
         chords: [
           { name: "Eadd9 (Open)", frets: [0, 2, 2, 1, 0, 0], desc: "Open E jam starter." },
@@ -1278,7 +1481,6 @@
           { name: "Amaj7 (Open)", frets: [-1, 0, 6, 6, 5, 0], desc: "Open A bass Amaj7 resolution (x-0-6-6-5-0)." }
         ],
         tab: [
-          // M13-14: Open E -> bass slide 2 sl. 4 -> E6add9/G# -> F#7sus4
           { chord: "Eadd9 (Open)",   tech: "ring", strum: "↓", type: "pick",  frets: [0, -1, -1, -1, -1, -1] },
           { chord: "",               tech: "",     strum: "↑", type: "pick",  frets: [-1, 2, -1, -1, -1, -1] },
           { chord: "",               tech: "",     strum: "↓", type: "strum", chordIdx: 0 },
@@ -1286,25 +1488,24 @@
           { chord: "",               tech: "sl.",  strum: "→", type: "slide", targetIdx: 1, barEnd: true },
           { chord: "E6add9/G#",      tech: "",     strum: "↓", type: "strum", chordIdx: 1 },
           { chord: "F#7sus4",        tech: "",     strum: "↓", type: "strum", chordIdx: 2, barEnd: true },
-          // M15-16: Open E -> bass slide -> Amaj7 (High 1)
           { chord: "Eadd9 (Open)",   tech: "ring", strum: "↓", type: "strum", chordIdx: 0 },
           { chord: "",               tech: "sl.",  strum: "→", type: "slide", targetIdx: 3, barEnd: true },
           { chord: "Amaj7 (High 1)", tech: "",     strum: "↓", type: "strum", chordIdx: 3 },
           { chord: "",               tech: "tie",  strum: "~", type: "tie",   chordIdx: 3, barEnd: true },
-          // M17-19: Amaj7 (High 2) -> B7sus4 -> Amaj7 (Open)
           { chord: "Amaj7 (High 2)", tech: "ring", strum: "↓", type: "strum", chordIdx: 4 },
           { chord: "B7sus4",         tech: "",     strum: "↓", type: "strum", chordIdx: 5, barEnd: true },
           { chord: "Amaj7 (Open)",   tech: "",     strum: "↓", type: "strum", chordIdx: 6 },
           { chord: "",               tech: "tie",  strum: "~", type: "tie",   chordIdx: 6, barEnd: true }
         ]
       },
-      // PHASE III: STEP 5 (ECLECTIC CHORDS & DESCENDING ARPEGGIOS)
+
+      // PHASE III: STEP 5
       {
         id: "phase3_eclectic_stretch",
         phase: "Phase III: Soundscapes & Modulations",
         step: "Step 5",
         title: "Eclectic Stacked-5ths & Arpeggios",
-        guide: "Wide-stretch stacked 5ths (`Esus2` → `Asus2/D` → `Cmaj9` → `Asus2` → `Esus2` → `E5`) played first as sustained chords, then as a descending arpeggio pattern.",
+        guide: "Wide-stretch stacked 5ths (`Esus2` → `Asus2/D` → `Cmaj9` → `Asus2` → `Esus2` → `E5`) played as a descending arpeggio pattern.",
         criteria: "Drop your thumb halfway behind the neck and bring your elbow closer to reach the 4-fret stretch cleanly.",
         chords: [
           { name: "Esus2 (7fr)", frets: [0, 7, 9, 11, 0, 0], desc: "7th/9th/11th fret stacked 5ths." },
@@ -1315,7 +1516,6 @@
           { name: "E5 (End)", frets: [0, 2, 2, 4, 5, 0], desc: "Final E5 chord (0-2-2-4-5-0)." }
         ],
         tab: [
-          // M7: Esus2 -> Asus2/D arpeggio
           { chord: "Esus2 (7fr)",  tech: "ring", strum: "↓", type: "strum", chordIdx: 0 },
           { chord: "",             tech: "",     strum: "↑", type: "pick",  frets: [-1, -1, -1, -1, -1, 0] },
           { chord: "",             tech: "",     strum: "↑", type: "pick",  frets: [-1, -1, -1, -1, 0, -1] },
@@ -1324,7 +1524,6 @@
           { chord: "",             tech: "",     strum: "↑", type: "pick",  frets: [-1, -1, 7, -1, -1, -1] },
           { chord: "",             tech: "",     strum: "↑", type: "pick",  frets: [-1, -1, -1, 9, -1, -1] },
           { chord: "",             tech: "",     strum: "↑", type: "pick",  frets: [-1, -1, -1, -1, 0, -1], barEnd: true },
-          // M8-10: Cmaj9 -> Asus2 arpeggio
           { chord: "Cmaj9",        tech: "ring", strum: "↓", type: "strum", chordIdx: 2 },
           { chord: "",             tech: "",     strum: "↑", type: "pick",  frets: [-1, -1, -1, -1, -1, 0] },
           { chord: "",             tech: "",     strum: "↑", type: "pick",  frets: [-1, -1, -1, -1, 0, -1] },
@@ -1332,7 +1531,6 @@
           { chord: "",             tech: "",     strum: "↑", type: "pick",  frets: [-1, -1, 2, -1, -1, -1] },
           { chord: "",             tech: "",     strum: "↑", type: "pick",  frets: [-1, -1, -1, 4, -1, -1] },
           { chord: "",             tech: "",     strum: "↑", type: "pick",  frets: [-1, -1, -1, -1, -1, 0], barEnd: true },
-          // M11-12: Esus2 -> E5 final tie
           { chord: "Esus2 (Open)", tech: "ring", strum: "↓", type: "pick",  frets: [0, -1, -1, -1, -1, -1] },
           { chord: "",             tech: "",     strum: "↑", type: "pick",  frets: [-1, 2, -1, -1, -1, -1] },
           { chord: "",             tech: "",     strum: "↑", type: "pick",  frets: [-1, -1, 4, -1, -1, -1] },
@@ -1340,7 +1538,8 @@
           { chord: "",             tech: "tie",  strum: "~", type: "tie",   chordIdx: 5, barEnd: true }
         ]
       },
-      // PHASE III: STEP 6 (BORROWED KEY GROOVE)
+
+      // PHASE III: STEP 6
       {
         id: "phase3_modal",
         phase: "Phase III: Soundscapes & Modulations",
@@ -1361,27 +1560,23 @@
           { name: "C (8fr)", frets: [8, 10, 10, 9, 8, 8], desc: "8th fret C resolution." }
         ],
         tab: [
-          // M33: C -> Cm
           { chord: "C",       tech: "ring", strum: "↓", type: "pick",  frets: [-1, 3, -1, -1, -1, -1] },
           { chord: "",        tech: "",     strum: "↑", type: "pick",  frets: [-1, -1, 5, -1, -1, -1] },
           { chord: "",        tech: "",     strum: "↓", type: "strum", chordIdx: 0 },
           { chord: "Cm",      tech: "",     strum: "↓", type: "strum", chordIdx: 1 },
           { chord: "",        tech: "",     strum: "↑", type: "pick",  frets: [-1, -1, -1, -1, 4, -1] },
           { chord: "",        tech: "",     strum: "↓", type: "pick",  frets: [-1, -1, -1, 5, -1, -1], barEnd: true },
-          // M34: G -> Gm
           { chord: "G",       tech: "ring", strum: "↓", type: "strum", chordIdx: 2 },
           { chord: "",        tech: "",     strum: "↑", type: "pick",  frets: [-1, -1, -1, 4, -1, -1] },
           { chord: "Gm",      tech: "",     strum: "↓", type: "strum", chordIdx: 3 },
           { chord: "",        tech: "",     strum: "↑", type: "pick",  frets: [-1, -1, -1, -1, 3, -1] },
           { chord: "",        tech: "",     strum: "↓", type: "pick",  frets: [-1, -1, -1, 3, -1, -1], barEnd: true },
-          // M35: F -> Fm
           { chord: "F",       tech: "ring", strum: "↓", type: "pick",  frets: [1, -1, -1, -1, -1, -1] },
           { chord: "",        tech: "",     strum: "↑", type: "pick",  frets: [-1, 3, -1, -1, -1, -1] },
           { chord: "",        tech: "",     strum: "↓", type: "strum", chordIdx: 4 },
           { chord: "Fm",      tech: "",     strum: "↓", type: "strum", chordIdx: 5 },
           { chord: "",        tech: "",     strum: "↑", type: "pick",  frets: [-1, -1, -1, -1, 1, -1] },
           { chord: "",        tech: "",     strum: "↓", type: "pick",  frets: [-1, -1, -1, 1, -1, -1], barEnd: true },
-          // M36-38: Ab -> Eb -> Bb -> C (8fr)
           { chord: "Ab",      tech: "ring", strum: "↓", type: "strum", chordIdx: 6 },
           { chord: "Eb",      tech: "",     strum: "↓", type: "strum", chordIdx: 7 },
           { chord: "",        tech: "",     strum: "↑", type: "pick",  frets: [-1, -1, -1, -1, -1, 8] },
@@ -1393,7 +1588,7 @@
     ];
 
     /* ==========================================================================
-       4. APP STATE & UI RENDERING
+       4. APP STATE, ACCESSIBILITY & UI RENDERING
        ========================================================================== */
     const audio = new ShoegazeAudio();
     let activeModIndex = 0;
@@ -1403,9 +1598,9 @@
     let playTimer = null;
     let currentTabCol = 0;
     const TOTAL_FRETS = 16;
-    const STRING_NAMES = ["e", "B", "G", "D", "A", "E"]; // Top-to-bottom in TAB
+    const STRING_NAMES = ["e", "B", "G", "D", "A", "E"];
 
-    let completedModules = JSON.parse(localStorage.getItem('sg_playbook_complete_v3') || '{}');
+    let completedModules = JSON.parse(localStorage.getItem('sg_playbook_complete_v4') || '{}');
 
     function updateProgressBar() {
       const total = CURRICULUM.length;
@@ -1427,7 +1622,7 @@
       const fb = document.getElementById('fretboard');
       fb.innerHTML = '<div class="nut"></div>';
       const singleDots = [3, 5, 7, 9, 15];
-      const fretStep = (920 - 48) / TOTAL_FRETS;
+      const fretStep = (960 - 48) / TOTAL_FRETS;
 
       for (let i = 1; i <= TOTAL_FRETS; i++) {
         const xPos = 48 + i * fretStep;
@@ -1458,13 +1653,13 @@
         }
       }
 
-      const stringSpacing = 170 / 7;
+      const stringSpacing = 185 / 7;
       for (let s = 0; s < 6; s++) {
         const yPos = (s + 1) * stringSpacing;
         const strLine = document.createElement('div');
         strLine.className = 'string-line';
         strLine.style.top = `${yPos}px`;
-        strLine.style.height = `${1 + (5 - s) * 0.45}px`;
+        strLine.style.height = `${1.5 + (5 - s) * 0.45}px`;
         fb.appendChild(strLine);
 
         const status = document.createElement('div');
@@ -1483,8 +1678,8 @@
 
       document.querySelectorAll('.fret-note').forEach(el => el.remove());
       const fb = document.getElementById('fretboard');
-      const fretStep = (920 - 48) / TOTAL_FRETS;
-      const stringSpacing = 170 / 7;
+      const fretStep = (960 - 48) / TOTAL_FRETS;
+      const stringSpacing = 185 / 7;
 
       chord.frets.forEach((fret, sIdx) => {
         const statusEl = document.getElementById(`str-status-${sIdx}`);
@@ -1538,10 +1733,12 @@
     function renderTabGrid(mod) {
       const grid = document.getElementById('tab-grid');
       const cols = mod.tab.length;
-      grid.style.gridTemplateColumns = `42px repeat(${cols}, 54px)`;
+      const scale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--scale')) || 1;
+      const colWidth = Math.round(58 * scale);
+
+      grid.style.gridTemplateColumns = `44px repeat(${cols}, ${colWidth}px)`;
       grid.innerHTML = '';
 
-      // Row 0: Chord Labels
       const corner0 = document.createElement('div');
       corner0.className = 'string-name';
       corner0.style.borderRight = 'none';
@@ -1553,7 +1750,6 @@
         grid.appendChild(d);
       });
 
-      // Row 1: Technique Labels (sl., tie, ring, lead)
       const corner1 = document.createElement('div');
       corner1.className = 'string-name';
       corner1.style.borderRight = 'none';
@@ -1565,7 +1761,6 @@
         grid.appendChild(d);
       });
 
-      // Rows 2–7: Strings e (top, frets[5]) down to Low E (bottom, frets[0])
       STRING_NAMES.forEach((sName, rowIdx) => {
         const fretArrayIdx = 5 - rowIdx;
         const label = document.createElement('div');
@@ -1582,11 +1777,13 @@
           let pillClass = 'fret-pill';
 
           if (step.type === 'slide') {
-            const targetChord = mod.chords[step.targetIdx];
-            const fVal = targetChord.frets[fretArrayIdx];
-            if (fVal > 0) {
-              displayVal = '/';
-              pillClass += ' slide';
+            if (step.targetIdx !== undefined) {
+              const targetChord = mod.chords[step.targetIdx];
+              const fVal = targetChord.frets[fretArrayIdx];
+              if (fVal > 0) {
+                displayVal = '/';
+                pillClass += ' slide';
+              }
             }
           } else if (step.type === 'pick') {
             const fVal = step.frets[fretArrayIdx];
@@ -1618,7 +1815,6 @@
         });
       });
 
-      // Footer Row: Strum Arrows
       const cornerFoot = document.createElement('div');
       cornerFoot.className = 'string-name';
       cornerFoot.style.borderRight = 'none';
@@ -1649,7 +1845,7 @@
       highlightTabCol(colIdx);
 
       const bpm = parseInt(document.getElementById('tempo-range').value, 10);
-      const stepSec = (60 / bpm) * 0.65;
+      const stepSec = (60 / bpm) * 0.55;
 
       if (step.type === 'strum') {
         const chordObj = mod.chords[step.chordIdx];
@@ -1659,7 +1855,6 @@
         const sustain = (nextStep && (nextStep.type === 'slide' || nextStep.type === 'tie')) ? stepSec * 2.5 : stepSec * 1.4;
         audio.strumChord(chordObj.frets, dir, sustain, true);
       } else if (step.type === 'pick') {
-        // Play single arpeggio/melody note without stopping previously ringing drone strings
         audio.strumChord(step.frets, 'down', stepSec * 2.4, false);
       } else if (step.type === 'slide') {
         const targetChord = mod.chords[step.targetIdx];
@@ -1676,7 +1871,7 @@
       playSingleTabColumn(currentTabCol);
 
       const bpm = parseInt(document.getElementById('tempo-range').value, 10);
-      const stepMs = ((60 / bpm) * 0.65) * 1000;
+      const stepMs = ((60 / bpm) * 0.55) * 1000;
 
       currentTabCol++;
       if (currentTabCol >= mod.tab.length) {
@@ -1761,7 +1956,7 @@
         item.innerHTML = `
           <div class="mod-info">
             <span class="mod-title">${mod.step}: ${mod.title}</span>
-            <span class="mod-subtitle">${mod.chords.length} shapes • ${mod.tab.length} beats</span>
+            <span class="mod-subtitle">${mod.chords.length} diagrams • ${mod.tab.length} beats</span>
           </div>
           <div class="chk-indicator"></div>
         `;
@@ -1792,6 +1987,24 @@
       selectModule(0);
       updateProgressBar();
 
+      // Accessibility: High Contrast Toggle
+      const contrastBtn = document.getElementById('contrast-btn');
+      contrastBtn.onclick = () => {
+        document.body.classList.toggle('high-contrast');
+        contrastBtn.classList.toggle('active');
+      };
+
+      // Accessibility: Zoom Level Buttons (100%, 120%, 140%)
+      document.querySelectorAll('[data-zoom]').forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll('[data-zoom]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.documentElement.style.setProperty('--scale', btn.dataset.zoom);
+          renderTabGrid(CURRICULUM[activeModIndex]);
+        };
+      });
+
+      // View Switcher
       const academyBtn = document.getElementById('tab-academy-btn');
       const refBtn = document.getElementById('tab-reference-btn');
       const academyView = document.getElementById('academy-view');
@@ -1816,7 +2029,7 @@
         const mod = CURRICULUM[activeModIndex];
         const newState = !completedModules[mod.id];
         completedModules[mod.id] = newState;
-        localStorage.setItem('sg_playbook_complete_v3', JSON.stringify(completedModules));
+        localStorage.setItem('sg_playbook_complete_v4', JSON.stringify(completedModules));
 
         const sidebarItem = document.getElementById(`mod-item-${mod.id}`);
         if (sidebarItem) sidebarItem.classList.toggle('completed', newState);
