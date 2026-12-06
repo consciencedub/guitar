@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gitori Fretboard Retrieval Drill | Shoegaze Guitar Workbench</title>
+  <title>Fretboard Lab: Gitori + Learn Your Fretboard | Shoegaze Guitar Workbench</title>
   <style>
     :root {
       --bg: #0b0f19;
@@ -17,6 +17,7 @@
       --amber: #f59e0b;
       --green: #22c55e;
       --red: #ef4444;
+      --purple: #a78bfa;
     }
 
     * {
@@ -25,7 +26,7 @@
 
     body {
       margin: 0;
-      padding: 1.5rem 1rem 3rem;
+      padding: 1.5rem 1rem 4rem;
       background: radial-gradient(circle at top, #131c31 0%, var(--bg) 65%);
       color: var(--text);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -33,7 +34,7 @@
     }
 
     .container {
-      max-width: 880px;
+      max-width: 920px;
       margin: 0 auto;
     }
 
@@ -41,6 +42,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
       margin-bottom: 1.25rem;
       font-size: 0.9rem;
     }
@@ -59,15 +62,25 @@
       text-decoration: underline;
     }
 
-    .badge {
+    .nav-jumps {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .jump-pill {
       background: rgba(56, 189, 248, 0.12);
       border: 1px solid rgba(56, 189, 248, 0.3);
       color: var(--accent);
-      padding: 0.25rem 0.65rem;
+      padding: 0.28rem 0.7rem;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 600;
-      letter-spacing: 0.03em;
+      text-decoration: none;
+    }
+
+    .jump-pill:hover {
+      background: rgba(56, 189, 248, 0.22);
     }
 
     .card {
@@ -76,9 +89,10 @@
       border-radius: 14px;
       padding: 1.5rem;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+      margin-bottom: 2rem;
     }
 
-    .gitori-header {
+    .section-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -89,18 +103,20 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .gitori-header h1 {
+    .section-header h1,
+    .section-header h2 {
       margin: 0 0 0.25rem 0;
-      font-size: 1.45rem;
+      font-size: 1.4rem;
       letter-spacing: -0.01em;
     }
 
-    .gitori-subtitle {
+    .subtitle {
       margin: 0;
       font-size: 0.88rem;
       color: var(--text-muted);
     }
 
+    /* ================= GITORI DRILL STYLES ================= */
     .gitori-stats {
       display: flex;
       gap: 0.6rem;
@@ -233,10 +249,10 @@
       color: #fecaca;
     }
 
-    .gitori-fretboard-wrap {
+    .fretboard-wrap {
       width: 100%;
       overflow-x: auto;
-      padding: 0.5rem 0;
+      padding: 0.65rem 0;
       background: rgba(0, 0, 0, 0.22);
       border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.05);
@@ -299,7 +315,7 @@
     }
 
     .method-notes {
-      margin-top: 1.5rem;
+      margin-top: 1.25rem;
       padding-top: 1rem;
       border-top: 1px solid var(--border);
       display: grid;
@@ -322,6 +338,127 @@
       margin-bottom: 0.25rem;
     }
 
+    /* ================= LEARN YOUR FRETBOARD (LYF) STYLES ================= */
+    .lyf-anchor-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .lyf-anchor-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem;
+    }
+
+    .lyf-anchor-card h3 {
+      margin: 0 0 0.35rem 0;
+      font-size: 0.96rem;
+      color: var(--purple);
+    }
+
+    .lyf-acronym {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #f8fafc;
+      background: rgba(167, 139, 250, 0.14);
+      border: 1px solid rgba(167, 139, 250, 0.3);
+      padding: 0.35rem 0.6rem;
+      border-radius: 6px;
+      display: inline-block;
+      margin-bottom: 0.45rem;
+    }
+
+    .lyf-anchor-card p {
+      margin: 0;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .lyf-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+      margin-bottom: 0.85rem;
+    }
+
+    .lyf-filter-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-right: 0.25rem;
+    }
+
+    .lyf-note-chip {
+      padding: 0.35rem 0.7rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .lyf-note-chip.active {
+      background: var(--purple);
+      color: #0f172a;
+      border-color: var(--purple);
+    }
+
+    .lyf-checklist {
+      margin-top: 1.35rem;
+      display: grid;
+      gap: 0.6rem;
+    }
+
+    .lyf-step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+      padding: 0.75rem 0.9rem;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .lyf-step-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .lyf-step-item input[type="checkbox"] {
+      margin-top: 0.2rem;
+      accent-color: var(--green);
+      width: 17px;
+      height: 17px;
+      cursor: pointer;
+    }
+
+    .lyf-step-item.done .lyf-step-title {
+      text-decoration: line-through;
+      opacity: 0.65;
+    }
+
+    .lyf-step-title {
+      font-weight: 600;
+      font-size: 0.93rem;
+      color: #f8fafc;
+      display: block;
+      margin-bottom: 0.15rem;
+    }
+
+    .lyf-step-desc {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
     @media (max-width: 600px) {
       .gitori-primary-btn {
         width: 100%;
@@ -341,14 +478,20 @@
   <div class="container">
     <nav class="top-nav">
       <a href="index.html" class="back-link">&larr; Shoegaze Guitar Workbench</a>
-      <span class="badge">Gitori Method &bull; Frets 0&ndash;11</span>
+      <div class="nav-jumps">
+        <a href="#gitori-section" class="jump-pill">1. Gitori Timed Drill</a>
+        <a href="#lyf-section" class="jump-pill">2. Learn Your Fretboard (LYF)</a>
+      </div>
     </nav>
 
-    <main class="card">
-      <div class="gitori-header">
+    <!-- =========================================================
+         MODULE 1: GITORI TIMED RETRIEVAL DRILL + OCTAVE HINTS
+         ========================================================= -->
+    <section id="gitori-section" class="card">
+      <div class="section-header">
         <div>
-          <h1>Gitori Retrieval Drill</h1>
-          <p class="gitori-subtitle">Randomized natural-note recall &bull; Press keys A&ndash;G or tap buttons below</p>
+          <h1>1. Gitori Retrieval Drill</h1>
+          <p class="subtitle">Randomized natural-note recall &bull; Frets 0&ndash;11 &bull; Press keys A&ndash;G or tap buttons</p>
         </div>
         <div class="gitori-stats">
           <div class="gitori-stat-pill">Streak: <strong id="gitori-streak">0</strong></div>
@@ -400,7 +543,7 @@
         Select a string and press <strong>Start Drill</strong> to begin randomized retrieval.
       </div>
 
-      <div id="gitori-fretboard-wrap" class="gitori-fretboard-wrap"></div>
+      <div id="gitori-fretboard-wrap" class="fretboard-wrap"></div>
 
       <div id="gitori-answer-pad" class="gitori-answer-pad">
         <button class="gitori-note-btn" type="button" data-note="C">C</button>
@@ -428,7 +571,99 @@
           Missed notes automatically re-enter the deck more frequently until locked in.
         </div>
       </div>
-    </main>
+    </section>
+
+    <!-- =========================================================
+         MODULE 2: LEARN YOUR FRETBOARD (VERTICAL + HORIZONTAL)
+         ========================================================= -->
+    <section id="lyf-section" class="card">
+      <div class="section-header">
+        <div>
+          <h2>2. Learn Your Fretboard (Vertical &amp; Horizontal System)</h2>
+          <p class="subtitle">Vertical fret checkpoints (0, 5, 10, 12) + full-neck natural note map &amp; guided modules</p>
+        </div>
+        <div class="gitori-stat-pill">
+          Modules Done: <strong id="lyf-progress-count">0 / 5</strong>
+        </div>
+      </div>
+
+      <!-- Vertical Anchor Cards -->
+      <div class="lyf-anchor-grid">
+        <div class="lyf-anchor-card">
+          <h3>Open &amp; 12th Fret (Mirror)</h3>
+          <div class="lyf-acronym">E &ndash; A &ndash; D &ndash; G &ndash; B &ndash; E</div>
+          <p>Fret 12 is an exact octave mirror of the open strings. Every pattern above 12 repeats frets 0&ndash;11.</p>
+        </div>
+        <div class="lyf-anchor-card">
+          <h3>5th Fret Vertical Row (17th Mirror)</h3>
+          <div class="lyf-acronym">A &ndash; D &ndash; G &ndash; C &ndash; E &ndash; A</div>
+          <p>All natural notes straight across fret 5—useful for checking B-string <b>E</b> and G-string <b>C</b>.</p>
+        </div>
+        <div class="lyf-anchor-card">
+          <h3>10th Fret Vertical Row (22nd Mirror)</h3>
+          <div class="lyf-acronym">D &ndash; G &ndash; C &ndash; F &ndash; A &ndash; D</div>
+          <p>All natural notes straight across fret 10—locks in upper-neck positions before the 12th-fret reset.</p>
+        </div>
+      </div>
+
+      <!-- Interactive Natural Note Map (Frets 0-15) -->
+      <div class="lyf-filter-bar">
+        <span class="lyf-filter-label">Highlight Natural Note:</span>
+        <button class="lyf-note-chip active" type="button" data-lyf-note="ALL">All Naturals</button>
+        <button class="lyf-note-chip" type="button" data-lyf-note="C">C</button>
+        <button class="lyf-note-chip" type="button" data-lyf-note="D">D</button>
+        <button class="lyf-note-chip" type="button" data-lyf-note="E">E</button>
+        <button class="lyf-note-chip" type="button" data-lyf-note="F">F</button>
+        <button class="lyf-note-chip" type="button" data-lyf-note="G">G</button>
+        <button class="lyf-note-chip" type="button" data-lyf-note="A">A</button>
+        <button class="lyf-note-chip" type="button" data-lyf-note="B">B</button>
+      </div>
+
+      <div id="lyf-fretboard-wrap" class="fretboard-wrap"></div>
+
+      <!-- Guided Checkable Modules -->
+      <div class="lyf-checklist" id="lyf-checklist">
+        <label class="lyf-step-item">
+          <input type="checkbox" data-step="lyf_1" />
+          <div>
+            <span class="lyf-step-title">Module 1: Fretboard Anatomy &amp; The "One Fret or Two?" Rule</span>
+            <span class="lyf-step-desc">Internalize standard tuning (E-A-D-G-B-E) and half-step spacing between B&rarr;C and E&rarr;F (all other naturals = 2 frets).</span>
+          </div>
+        </label>
+
+        <label class="lyf-step-item">
+          <input type="checkbox" data-step="lyf_2" />
+          <div>
+            <span class="lyf-step-title">Module 2: Vertical Anchor Checkpoints (0, 5, 10, 12)</span>
+            <span class="lyf-step-desc">Memorize the three vertical acronyms: Open/12 (E-A-D-G-B-E), Fret 5 (A-D-G-C-E-A), and Fret 10 (D-G-C-F-A-D).</span>
+          </div>
+        </label>
+
+        <label class="lyf-step-item">
+          <input type="checkbox" data-step="lyf_3" />
+          <div>
+            <span class="lyf-step-title">Module 3: Horizontal String Walks (Ascending &amp; Descending)</span>
+            <span class="lyf-step-desc">Say every natural note aloud while ascending from Open to Fret 12 and descending back to Open on each string.</span>
+          </div>
+        </label>
+
+        <label class="lyf-step-item">
+          <input type="checkbox" data-step="lyf_4" />
+          <div>
+            <span class="lyf-step-title">Module 4: Single-Note Cross-String Finding</span>
+            <span class="lyf-step-desc">Pick one note (e.g., C or F) and locate it on all 6 strings from Low E to High E, then High E back to Low E.</span>
+          </div>
+        </label>
+
+        <label class="lyf-step-item">
+          <input type="checkbox" data-step="lyf_5" />
+          <div>
+            <span class="lyf-step-title">Module 5: Upper Register Mirroring (Frets 12&ndash;22)</span>
+            <span class="lyf-step-desc">Map Frets 12, 17, and 22 as exact octave mirrors of Open, Fret 5, and Fret 10.</span>
+          </div>
+        </label>
+      </div>
+    </section>
   </div>
 
   <script>
@@ -444,8 +679,23 @@
 
       const CHROMATIC = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
       const NATURALS = new Set(['C', 'D', 'E', 'F', 'G', 'A', 'B']);
-      const INLAY_FRETS = new Set([3, 5, 7, 9, 12]);
+      const INLAY_FRETS = new Set([3, 5, 7, 9, 12, 15]);
 
+      function getNoteAt(stringIdx, fret) {
+        return CHROMATIC[(STRINGS[stringIdx].openMidi + fret) % 12];
+      }
+
+      function getFretCoords(stringIdx, fret, leftPad, topPad, fretW, stringH) {
+        const cy = topPad + stringIdx * stringH;
+        const cx = fret === 0
+          ? leftPad - 16
+          : leftPad + fret * fretW - fretW / 2;
+        return { cx, cy };
+      }
+
+      /* =========================================================
+         PART 1: GITORI RETRIEVAL DRILL ENGINE
+         ========================================================= */
       const state = {
         running: false,
         deck: [],
@@ -473,10 +723,6 @@
       const weakEl = document.getElementById('gitori-weak-spots');
 
       bestEl.textContent = state.bestStreak;
-
-      function getNoteAt(stringIdx, fret) {
-        return CHROMATIC[(STRINGS[stringIdx].openMidi + fret) % 12];
-      }
 
       function buildNaturalTargets(selection) {
         let stringIndices = [];
@@ -517,14 +763,6 @@
         return null;
       }
 
-      function getFretCoords(stringIdx, fret, leftPad, topPad, fretW, stringH) {
-        const cy = topPad + stringIdx * stringH;
-        const cx = fret === 0
-          ? leftPad - 14
-          : leftPad + fret * fretW - fretW / 2;
-        return { cx, cy };
-      }
-
       function nextTarget() {
         clearInterval(state.timerId);
 
@@ -537,7 +775,7 @@
           state.currentTarget = state.deck.pop();
         }
 
-        renderFretboard(state.currentTarget);
+        renderGitoriFretboard(state.currentTarget);
         banner.className = 'gitori-prompt-banner';
         banner.innerHTML = `Identify note on <strong>${STRINGS[state.currentTarget.stringIdx].name}</strong> &mdash; Fret <strong>${state.currentTarget.fret}</strong>`;
 
@@ -611,10 +849,10 @@
         }
       }
 
-      function renderFretboard(highlight = null) {
+      function renderGitoriFretboard(highlight = null) {
         const width = 760;
         const height = 215;
-        const leftPad = 52;
+        const leftPad = 54;
         const topPad = 24;
         const fretCount = 12;
         const fretW = (width - leftPad - 20) / fretCount;
@@ -622,10 +860,8 @@
 
         let svg = `<svg viewBox="0 0 ${width} ${height}" width="100%" style="max-width:760px;display:block;margin:0 auto;">`;
 
-        // Nut
         svg += `<line x1="${leftPad}" y1="${topPad}" x2="${leftPad}" y2="${height - topPad}" stroke="#e2e8f0" stroke-width="5"/>`;
 
-        // Frets & inlays
         for (let f = 1; f <= fretCount; f++) {
           const x = leftPad + f * fretW;
           svg += `<line x1="${x}" y1="${topPad}" x2="${x}" y2="${height - topPad}" stroke="#475569" stroke-width="2"/>`;
@@ -642,7 +878,6 @@
           }
         }
 
-        // Strings
         for (let s = 0; s < 6; s++) {
           const y = topPad + s * stringH;
           const thickness = 1.2 + s * 0.35;
@@ -650,7 +885,6 @@
           svg += `<text x="14" y="${y + 4}" fill="#94a3b8" font-size="11">${STRINGS[s].name.split(' ')[0]}</text>`;
         }
 
-        // Highlighted Target + Optional Octave-Shape Overlay
         if (highlight) {
           const targetPt = getFretCoords(highlight.stringIdx, highlight.fret, leftPad, topPad, fretW, stringH);
           const anchor = octaveHintToggle?.checked ? getOctaveAnchor(highlight) : null;
@@ -686,7 +920,7 @@
           startBtn.textContent = 'Start Drill';
           startBtn.classList.remove('active');
           clearInterval(state.timerId);
-          renderFretboard(null);
+          renderGitoriFretboard(null);
           banner.className = 'gitori-prompt-banner';
           banner.textContent = 'Session paused.';
         }
@@ -700,7 +934,7 @@
 
       octaveHintToggle.addEventListener('change', () => {
         if (state.running && state.currentTarget) {
-          renderFretboard(state.currentTarget);
+          renderGitoriFretboard(state.currentTarget);
         }
       });
 
@@ -714,7 +948,113 @@
         if (NATURALS.has(key)) handleAnswer(key);
       });
 
-      renderFretboard(null);
+      renderGitoriFretboard(null);
+
+      /* =========================================================
+         PART 2: LEARN YOUR FRETBOARD (LYF) REFERENCE & CHECKLIST
+         ========================================================= */
+      const lyfWrap = document.getElementById('lyf-fretboard-wrap');
+      const lyfProgressEl = document.getElementById('lyf-progress-count');
+      let lyfSelectedNote = 'ALL';
+
+      function renderLyfFretboard() {
+        const width = 840;
+        const height = 230;
+        const leftPad = 56;
+        const topPad = 28;
+        const fretCount = 15;
+        const fretW = (width - leftPad - 20) / fretCount;
+        const stringH = (height - topPad * 2) / 5;
+        const verticalAnchors = new Set([5, 10, 12]);
+
+        let svg = `<svg viewBox="0 0 ${width} ${height}" width="100%" style="max-width:840px;display:block;margin:0 auto;">`;
+
+        // Vertical anchor fret highlights (Frets 5, 10, 12)
+        for (const af of verticalAnchors) {
+          const rx = leftPad + (af - 1) * fretW;
+          svg += `<rect x="${rx}" y="${topPad - 8}" width="${fretW}" height="${height - topPad * 2 + 16}" fill="rgba(167,139,250,0.09)" rx="4"/>`;
+        }
+
+        // Nut
+        svg += `<line x1="${leftPad}" y1="${topPad}" x2="${leftPad}" y2="${height - topPad}" stroke="#e2e8f0" stroke-width="5"/>`;
+
+        // Frets & numbers
+        for (let f = 1; f <= fretCount; f++) {
+          const x = leftPad + f * fretW;
+          svg += `<line x1="${x}" y1="${topPad}" x2="${x}" y2="${height - topPad}" stroke="#475569" stroke-width="2"/>`;
+          const isAnchor = verticalAnchors.has(f);
+          svg += `<text x="${x - fretW / 2}" y="${height - 5}" fill="${isAnchor ? '#c4b5fd' : '#94a3b8'}" font-weight="${isAnchor ? '700' : '400'}" font-size="11" text-anchor="middle">${f}</text>`;
+        }
+
+        // Strings
+        for (let s = 0; s < 6; s++) {
+          const y = topPad + s * stringH;
+          const thickness = 1.2 + s * 0.35;
+          svg += `<line x1="${leftPad}" y1="${y}" x2="${width - 20}" y2="${y}" stroke="#cbd5e1" stroke-width="${thickness}"/>`;
+        }
+
+        // Plot natural notes across frets 0-15
+        for (let s = 0; s < 6; s++) {
+          for (let f = 0; f <= fretCount; f++) {
+            const note = getNoteAt(s, f);
+            if (!NATURALS.has(note)) continue;
+
+            const isMatch = lyfSelectedNote === 'ALL' || lyfSelectedNote === note;
+            if (!isMatch) continue;
+
+            const pt = getFretCoords(s, f, leftPad, topPad, fretW, stringH);
+            const isAnchorFret = f === 0 || verticalAnchors.has(f);
+            const fill = lyfSelectedNote !== 'ALL'
+              ? '#a78bfa'
+              : (isAnchorFret ? '#38bdf8' : '#1e293b');
+            const textColor = (lyfSelectedNote !== 'ALL' || isAnchorFret) ? '#0f172a' : '#e2e8f0';
+            const strokeColor = isAnchorFret ? '#ffffff' : 'rgba(148,163,184,0.5)';
+
+            svg += `<circle cx="${pt.cx}" cy="${pt.cy}" r="10" fill="${fill}" stroke="${strokeColor}" stroke-width="1.5"/>`;
+            svg += `<text x="${pt.cx}" y="${pt.cy + 3.5}" fill="${textColor}" font-size="10.5" font-weight="700" text-anchor="middle">${note}</text>`;
+          }
+        }
+
+        svg += `</svg>`;
+        lyfWrap.innerHTML = svg;
+      }
+
+      document.querySelectorAll('.lyf-note-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          document.querySelectorAll('.lyf-note-chip').forEach(c => c.classList.remove('active'));
+          chip.classList.add('active');
+          lyfSelectedNote = chip.dataset.lyfNote;
+          renderLyfFretboard();
+        });
+      });
+
+      // Persist LYF module checkboxes in localStorage
+      const checkboxes = document.querySelectorAll('#lyf-checklist input[type="checkbox"]');
+      function updateLyfChecklist() {
+        let doneCount = 0;
+        checkboxes.forEach(cb => {
+          const item = cb.closest('.lyf-step-item');
+          if (cb.checked) {
+            doneCount++;
+            item.classList.add('done');
+          } else {
+            item.classList.remove('done');
+          }
+        });
+        lyfProgressEl.textContent = `${doneCount} / ${checkboxes.length}`;
+      }
+
+      checkboxes.forEach(cb => {
+        const key = cb.dataset.step;
+        cb.checked = localStorage.getItem(key) === 'true';
+        cb.addEventListener('change', () => {
+          localStorage.setItem(key, cb.checked);
+          updateLyfChecklist();
+        });
+      });
+
+      updateLyfChecklist();
+      renderLyfFretboard();
     })();
   </script>
 </body>
